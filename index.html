@@ -1,0 +1,2333 @@
+<!doctype html>
+<html lang="en" data-theme="forest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe5" id="meta-theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="description" content="Calm, offline-first daily expense tracker with layered cards and thumb-zone controls.">
+<title>Pesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Default Theme: Botanical Forest + Clean Warm Cream + Deep Teal */
+  --cream:#f4efe5;
+  --card:#fffdf8;
+  --mid-card:#fcf6eb;
+  --well:#efe8da;
+  --well-hover:#e5dccb;
+  --ink:#17221c;
+  --ink-soft:#4a554e;
+  --muted:#7b837d;
+  --hairline:rgba(23,34,28,.075);
+
+  --hero-a:#1b5c47;
+  --hero-b:#134233;
+  --hero-glow:rgba(205,232,158,.18);
+  --base-card:#103833;
+  --base-card-b:#0c2b27;
+
+  --accent:#175240;
+  --accent-soft:#e1efe8;
+  --accent-ring:rgba(23,82,64,.25);
+  --cap-ok:#c9e899;
+  --cap-warn:#f4be66;
+  --cap-over:#f06449;
+  --danger:#b64530;
+  --danger-soft:#f8e6e2;
+
+  --shadow-card:0 4px 20px rgba(24,34,28,.045), 0 1px 2px rgba(24,34,28,.03);
+  --shadow-layer-1:0 18px 34px -10px rgba(10,32,25,.38);
+  --shadow-layer-2:0 16px 30px -10px rgba(14,24,20,.24);
+  --shadow-layer-3:0 14px 28px -12px rgba(10,24,20,.26);
+  --shadow-dock:0 12px 32px rgba(18,28,24,.14), 0 1px 3px rgba(18,28,24,.06);
+
+  --radius-stack:30px;
+  --radius:22px;
+  --font-ui:'Plus Jakarta Sans','Avenir Next','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-serif:'Fraunces','Iowan Old Style',Georgia,serif;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+
+/* Brave Theme: Crimson + Warm Cream + Deep Teal */
+[data-theme="brave"]{
+  --cream:#f4eee4;
+  --mid-card:#f8e6cc;
+  --well:#efe3d0;
+  --well-hover:#e5d5bc;
+  --hero-a:#a42235;
+  --hero-b:#831828;
+  --hero-glow:rgba(255,214,175,.16);
+  --base-card:#134d47;
+  --base-card-b:#0d3b36;
+  --accent:#961e30;
+  --accent-soft:#f5e1e4;
+  --accent-ring:rgba(150,30,48,.24);
+  --cap-ok:#a8e4cf;
+}
+
+/* Terracotta Theme: Burnt Sienna + Warm Ivory + Deep Spruce */
+[data-theme="terracotta"]{
+  --cream:#f5efe6;
+  --mid-card:#fbf1e2;
+  --well:#efe4d5;
+  --well-hover:#e5d6c2;
+  --hero-a:#aa3c19;
+  --hero-b:#842a0f;
+  --hero-glow:rgba(255,204,158,.18);
+  --base-card:#153e38;
+  --base-card-b:#0f2e29;
+  --accent:#9a3415;
+  --accent-soft:#f6e4dc;
+  --accent-ring:rgba(154,52,21,.24);
+  --cap-ok:#c4e7a0;
+}
+
+*{box-sizing:border-box}
+html{
+  background:var(--cream);
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
+}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  min-height:100vh;
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2.5px solid var(--accent-ring);
+  outline-offset:2px;
+}
+
+.app{
+  width:min(100%,500px);
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:16px 16px calc(158px + var(--safe-bottom));
+  position:relative;
+}
+
+/* Slim Header */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+  padding:0 2px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.brand-mark{
+  width:31px;
+  height:31px;
+  border-radius:10px;
+  background:var(--accent);
+  color:#fffdf8;
+  display:grid;
+  place-items:center;
+  font-family:var(--font-serif);
+  font-weight:600;
+  font-size:16.5px;
+  transition:background .25s;
+}
+.brand-name{
+  font-family:var(--font-serif);
+  font-weight:600;
+  font-size:21px;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  line-height:1;
+}
+.brand-name span{color:var(--accent)}
+.status-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#3e9365;
+  display:inline-block;
+  margin-top:2px;
+}
+.status-dot.warn{background:var(--danger)}
+
+/* Date Stepper */
+.date-stepper{
+  display:inline-flex;
+  align-items:center;
+  background:var(--card);
+  border:1px solid var(--hairline);
+  border-radius:999px;
+  padding:3px 4px;
+  box-shadow:var(--shadow-card);
+}
+.step-btn{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  transition:background .15s,color .15s;
+}
+.step-btn:hover{background:var(--well);color:var(--ink)}
+.date-pill-wrap{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  padding:0 10px;
+  height:28px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink);
+  letter-spacing:-.01em;
+}
+.date-pill-wrap input[type="date"]{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  width:100%;
+  height:100%;
+  cursor:pointer;
+}
+
+.screen{display:none;animation:fadeLift .22s cubic-bezier(.22,1,.36,1)}
+.screen.active{display:block}
+@keyframes fadeLift{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* =========================================================
+   3-LAYER OVERLAPPING CARD STACK (Inspired by layered phone UI)
+   ========================================================= */
+.card-stack{
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* Layer 1: Top Hero Total Card */
+.hero-layer{
+  position:relative;
+  z-index:3;
+  background:
+    radial-gradient(125% 115% at 92% 6%, var(--hero-glow) 0%, rgba(255,255,255,0) 58%),
+    linear-gradient(155deg, var(--hero-a) 0%, var(--hero-b) 100%);
+  color:#fffdf8;
+  border-radius:var(--radius-stack);
+  padding:24px 24px 28px;
+  box-shadow:var(--shadow-layer-1);
+  overflow:hidden;
+  transition:background .3s;
+}
+.hero-layer::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cpath d='M17 14v6M14 17h6' stroke='%23ffffff' stroke-width='1' stroke-linecap='round' opacity='0.14'/%3E%3C/svg%3E");
+  background-size:34px 34px;
+  pointer-events:none;
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.65) 0%, rgba(0,0,0,.12) 100%);
+  -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.65) 0%, rgba(0,0,0,.12) 100%);
+}
+.hero-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.hero-kicker{
+  font-size:13px;
+  font-weight:500;
+  color:rgba(255,253,248,.78);
+  letter-spacing:.01em;
+}
+.hero-pill{
+  font-size:11.5px;
+  font-weight:600;
+  color:rgba(255,253,248,.94);
+  background:rgba(255,253,248,.13);
+  border:1px solid rgba(255,253,248,.12);
+  padding:4px 11px;
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+.hero-amount{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin-top:20px;
+  font-variant-numeric:tabular-nums;
+}
+.hero-currency{
+  font-size:18px;
+  font-weight:500;
+  color:rgba(255,253,248,.68);
+}
+.hero-number{
+  font-size:clamp(42px,11.5vw,56px);
+  font-weight:700;
+  letter-spacing:-.05em;
+  line-height:1;
+  color:#fffdf8;
+}
+
+/* Layer 2: Middle Warm-Cream Recents + Top Spend Card */
+.recents-layer{
+  position:relative;
+  z-index:2;
+  margin-top:-32px;
+  padding:48px 22px 22px;
+  background:var(--mid-card);
+  border-radius:0 0 var(--radius-stack) var(--radius-stack);
+  border:1px solid rgba(23,34,28,.055);
+  border-top:0;
+  box-shadow:var(--shadow-layer-2);
+  transition:background .3s;
+}
+.recents-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+.recents-title-group{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.layer-title{
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  margin:0;
+}
+.top-spend-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--accent);
+  background:var(--accent-soft);
+  padding:4px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.top-spend-pill.empty-pill{
+  color:var(--muted);
+  background:rgba(23,34,28,.06);
+}
+.top-spend-pill svg{width:12.5px;height:12.5px;flex:0 0 auto}
+
+.text-link{
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  font-size:12.5px;
+  font-weight:600;
+  padding:4px 2px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+
+/* Layer 3: Bottom Deep-Teal Daily Cap Card */
+.cap-layer{
+  position:relative;
+  z-index:1;
+  margin-top:-32px;
+  padding:48px 22px 20px;
+  background:linear-gradient(160deg, var(--base-card) 0%, var(--base-card-b) 100%);
+  color:#fffdf8;
+  border-radius:0 0 var(--radius-stack) var(--radius-stack);
+  box-shadow:var(--shadow-layer-3);
+  cursor:pointer;
+  transition:background .3s;
+}
+.cap-layer:active{filter:brightness(1.04)}
+.cap-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.cap-label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:600;
+  color:rgba(255,253,248,.82);
+}
+.cap-label svg{width:13px;height:13px;opacity:.7}
+.cap-status{
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--cap-ok);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.cap-status.warn{color:var(--cap-warn)}
+.cap-status.over{color:#ff937d}
+.cap-track{
+  position:relative;
+  height:8px;
+  border-radius:999px;
+  background:rgba(255,253,248,.14);
+  overflow:hidden;
+}
+.cap-fill{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  border-radius:999px;
+  background:var(--cap-ok);
+  transition:width .3s cubic-bezier(.22,1,.36,1), background .25s;
+}
+.cap-fill.warn{background:var(--cap-warn)}
+.cap-fill.over-base{background:rgba(255,253,248,.38);border-radius:999px 0 0 999px}
+.cap-overflow{
+  position:absolute;
+  top:0;
+  bottom:0;
+  background:var(--cap-over);
+  border-radius:0 999px 999px 0;
+  display:none;
+  transition:left .3s, width .3s;
+}
+.cap-marker{
+  position:absolute;
+  top:-1px;
+  bottom:-1px;
+  width:2px;
+  background:#fffdf8;
+  display:none;
+  z-index:2;
+}
+.cap-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+  font-size:11px;
+  font-weight:500;
+  color:rgba(255,253,248,.58);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Scroll hint / quiet divider before lower stats */
+.stats-section{
+  margin-top:26px;
+}
+
+/* Secondary Panels (Below the Fold) */
+.panel{
+  background:var(--card);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius);
+  padding:19px 19px;
+  margin-top:14px;
+  box-shadow:var(--shadow-card);
+}
+.panel:first-child{margin-top:0}
+.block-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+}
+.block-title{
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  margin:0;
+}
+.block-meta{
+  font-size:12px;
+  font-weight:500;
+  color:var(--muted);
+}
+
+/* Activity Rows */
+.list{display:grid}
+.entry,.record-entry{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 0;
+  border-top:1px solid var(--hairline);
+}
+.entry:first-child,.record-entry:first-of-type{border-top:0;padding-top:2px}
+.entry:last-child,.record-entry:last-child{padding-bottom:2px}
+.entry-icon{
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  background:rgba(23,34,28,.055);
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+}
+.entry-icon svg{width:17px;height:17px}
+.entry-main{flex:1;min-width:0;cursor:pointer}
+.entry-title{
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.entry-meta{
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--muted);
+  margin-top:2px;
+}
+.entry-amount{
+  font-size:14px;
+  font-weight:700;
+  color:var(--ink);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.delete-btn{
+  border:0;
+  background:transparent;
+  color:#98a09a;
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  transition:background .15s,color .15s;
+}
+.delete-btn:hover{background:var(--danger-soft);color:var(--danger)}
+
+.remove-pill{
+  border:0;
+  background:var(--danger-soft);
+  color:var(--danger);
+  border-radius:999px;
+  padding:7px 12px;
+  font-size:12px;
+  font-weight:700;
+  flex:0 0 auto;
+}
+.remove-pill:active{transform:scale(.95)}
+
+/* Category Breakdown */
+.category-breakdown{display:grid;gap:12px}
+.break-row{
+  display:grid;
+  grid-template-columns:100px 1fr auto;
+  gap:11px;
+  align-items:center;
+  font-size:12.5px;
+}
+.break-name{
+  font-weight:600;
+  color:var(--ink-soft);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.break-name svg{width:13.5px;height:13.5px;color:var(--accent);flex:0 0 auto}
+.break-track{
+  height:6px;
+  border-radius:99px;
+  background:var(--well);
+  overflow:hidden;
+}
+.break-fill{
+  height:100%;
+  border-radius:99px;
+  background:var(--accent);
+}
+.break-value{
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+  font-size:12.5px;
+}
+
+/* Hourly Pace Chart */
+.hourly-chart{
+  height:76px;
+  display:flex;
+  align-items:flex-end;
+  gap:3.5px;
+  padding-top:6px;
+  border-bottom:1px solid var(--hairline);
+}
+.hour-bar{
+  flex:1;
+  min-width:0;
+  height:100%;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+.hour-bar span{
+  display:block;
+  width:100%;
+  max-width:11px;
+  background:var(--accent-soft);
+  border-radius:99px 99px 2px 2px;
+  min-height:3px;
+}
+.hour-bar.active span{background:var(--accent)}
+.hour-labels{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  margin-top:7px;
+}
+
+.empty{
+  padding:16px 8px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.45;
+}
+
+/* =========================================================
+   ALWAYS-FLOATING FINGERPRINT-ZONE THUMB CONTROLS (-) & (+)
+   ========================================================= */
+.thumb-bar{
+  position:fixed;
+  z-index:20;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(74px + var(--safe-bottom));
+  width:min(calc(100% - 36px), 464px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.thumb-btn{
+  pointer-events:auto;
+  border:0;
+  height:56px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-weight:700;
+  box-shadow:0 12px 28px rgba(16,28,24,.18), 0 2px 6px rgba(16,28,24,.08);
+  transition:transform .14s cubic-bezier(.22,1,.36,1), box-shadow .16s, opacity .16s, background .25s;
+}
+.thumb-btn:active{transform:scale(.93)}
+.thumb-minus{
+  width:56px;
+  background:rgba(255,253,248,.92);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  color:var(--ink);
+  border:1px solid rgba(23,34,28,.1);
+}
+.thumb-minus.empty-state{
+  opacity:.55;
+}
+.thumb-plus{
+  width:56px;
+  background:var(--accent);
+  color:#fffdf8;
+  border:1px solid rgba(255,255,255,.14);
+}
+.thumb-btn svg{width:22px;height:22px}
+
+/* Floating Glass 3-Tab Dock */
+.bottom-nav{
+  position:fixed;
+  z-index:18;
+  bottom:calc(12px + var(--safe-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  width:min(calc(100% - 36px), 332px);
+  padding:5px;
+  background:rgba(255,253,248,.88);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(23,34,28,.085);
+  border-radius:999px;
+  box-shadow:var(--shadow-dock);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+}
+.nav-btn{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  min-height:42px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .16s,color .16s;
+}
+.nav-btn svg{width:16px;height:16px;flex:0 0 auto}
+.nav-btn.active{
+  color:var(--accent);
+  background:var(--accent-soft);
+}
+
+/* Tally Screen */
+.tally-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  margin-top:16px;
+}
+.tally-card{
+  background:var(--card);
+  border:1px solid var(--hairline);
+  border-radius:22px;
+  padding:16px 15px 13px;
+  min-width:0;
+  box-shadow:var(--shadow-card);
+}
+.tally-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.tally-emoji{font-size:21px;line-height:1}
+.tally-today{
+  font-size:11px;
+  color:var(--muted);
+  font-weight:600;
+}
+.tally-name{
+  font-size:14px;
+  font-weight:700;
+  margin:10px 0 2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  letter-spacing:-.015em;
+}
+.tally-price{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+}
+.tally-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:12px;
+}
+.tally-count{
+  font-weight:700;
+  font-size:20px;
+  font-variant-numeric:tabular-nums;
+}
+.tally-plus{
+  border:0;
+  border-radius:12px;
+  background:var(--accent);
+  color:#fffdf8;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  box-shadow:0 5px 12px rgba(23,34,28,.16);
+}
+.tally-plus:active{transform:scale(.94)}
+.tally-links{
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  padding-top:9px;
+  border-top:1px solid var(--hairline);
+}
+.tally-links button{
+  border:0;
+  background:transparent;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  padding:2px 0;
+}
+.tally-links button.danger{color:var(--danger)}
+.add-tally-card{
+  border:1.5px dashed rgba(23,34,28,.22);
+  background:rgba(255,253,248,.45);
+  border-radius:22px;
+  min-height:158px;
+  color:var(--accent);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* Records Screen */
+.filter-bar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.control-input{
+  border:1px solid var(--hairline);
+  background:var(--card);
+  border-radius:14px;
+  padding:10px 12px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink);
+  flex:1;
+  min-width:0;
+  box-shadow:var(--shadow-card);
+}
+.theme-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.theme-chip{
+  border:1.5px solid var(--hairline);
+  background:var(--well);
+  border-radius:15px;
+  padding:11px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-soft);
+}
+.theme-chip.active{
+  border-color:var(--accent);
+  background:var(--card);
+  color:var(--ink);
+}
+.swatch-trio{
+  display:flex;
+  align-items:center;
+}
+.swatch-trio i{
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  border:1.5px solid #fffdf8;
+  margin-left:-4px;
+  display:block;
+}
+.swatch-trio i:first-child{margin-left:0}
+
+.tools-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+.tool-btn{
+  border:1px solid var(--hairline);
+  background:var(--well);
+  border-radius:15px;
+  padding:13px 12px;
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink);
+}
+.tool-btn:hover{background:var(--well-hover)}
+.tool-icon{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:var(--card);
+  color:var(--accent);
+  margin-bottom:8px;
+}
+.tool-btn.danger .tool-icon{color:var(--danger)}
+.tool-btn small{
+  display:block;
+  color:var(--muted);
+  font-size:11.5px;
+  font-weight:500;
+  margin-top:2px;
+}
+
+/* =========================================================
+   POP-UP SHEETS (+ Quick Add / - Remove / Cap / Edit)
+   ========================================================= */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,24,20,.44);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  z-index:40;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  padding:12px 12px calc(12px + var(--safe-bottom));
+}
+.overlay.show{display:flex}
+.sheet{
+  width:min(100%,484px);
+  background:var(--card);
+  border-radius:28px;
+  padding:20px 18px 20px;
+  max-height:88dvh;
+  overflow:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.22);
+  animation:sheetUp .22s cubic-bezier(.22,1,.36,1);
+}
+@keyframes sheetUp{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.sheet-title{
+  font-family:var(--font-serif);
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+.close-btn{
+  border:0;
+  background:var(--well);
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+}
+.field-row-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:14px 0 8px;
+}
+.field-label{
+  display:block;
+  font-size:11.5px;
+  color:var(--muted);
+  font-weight:600;
+  margin:14px 0 7px;
+}
+.field-row-head .field-label{margin:0}
+
+/* Category Chips inside Sheets */
+.sheet-cats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+}
+.cat-chip{
+  border:1px solid transparent;
+  background:var(--well);
+  border-radius:12px;
+  padding:9px 7px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-soft);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.cat-chip svg{width:14px;height:14px;flex:0 0 auto;opacity:.82}
+.cat-chip.selected{
+  background:var(--accent-soft);
+  border-color:var(--accent-ring);
+  color:var(--accent);
+}
+.cat-chip.selected svg{opacity:1}
+
+/* Quick Add Presets Grid inside (+) Pop-up */
+.preset-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.preset-wrap{position:relative}
+.preset-btn{
+  width:100%;
+  border:1px solid var(--hairline);
+  background:var(--cream);
+  border-radius:14px;
+  min-height:52px;
+  padding:8px 4px;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  transition:transform .12s,background .15s,border-color .15s;
+}
+.preset-btn:hover{background:var(--accent-soft);border-color:var(--accent-ring)}
+.preset-btn:active{transform:scale(.95)}
+.preset-btn small{
+  display:block;
+  font-size:10px;
+  color:var(--muted);
+  font-weight:500;
+  margin-top:2px;
+}
+.preset-del{
+  position:absolute;
+  top:-6px;
+  right:-6px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:2px solid var(--card);
+  background:var(--danger);
+  color:#fff;
+  font-size:13px;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.preset-editor{
+  display:none;
+  margin-top:10px;
+  gap:8px;
+  align-items:center;
+}
+.preset-editor.show{display:flex}
+.preset-editor input{flex:1;min-width:0}
+.small-solid{
+  border:0;
+  background:var(--accent);
+  color:#fffdf8;
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:12.5px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.small-ghost{
+  border:1px solid var(--hairline);
+  background:var(--card);
+  color:var(--muted);
+  border-radius:12px;
+  padding:10px 11px;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+.divider-label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:16px 0 4px;
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.07em;
+}
+.divider-label::before,.divider-label::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--hairline);
+}
+
+.amount-input-wrap{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:var(--cream);
+  border:1px solid var(--hairline);
+  border-radius:15px;
+  padding:11px 14px;
+}
+.currency{
+  font-weight:600;
+  color:var(--accent);
+  font-size:15px;
+}
+.amount-input{
+  border:0;
+  background:transparent;
+  width:100%;
+  font-weight:700;
+  font-size:26px;
+  letter-spacing:-.04em;
+  color:var(--ink);
+  outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.text-input{
+  width:100%;
+  border:1px solid var(--hairline);
+  background:var(--cream);
+  border-radius:13px;
+  padding:11px 13px;
+  font-size:13.5px;
+  color:var(--ink);
+}
+.sheet-actions{
+  display:flex;
+  gap:9px;
+  margin-top:16px;
+}
+.primary{
+  border:0;
+  background:var(--accent);
+  color:#fffdf8;
+  border-radius:14px;
+  padding:13px 16px;
+  font-size:13.5px;
+  font-weight:600;
+  flex:1;
+  min-height:46px;
+}
+.primary:active{transform:scale(.97)}
+.secondary{
+  border:1px solid var(--hairline);
+  background:var(--card);
+  color:var(--ink-soft);
+  border-radius:14px;
+  padding:13px 16px;
+  font-size:13.5px;
+  font-weight:600;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid>div{min-width:0}
+
+/* Undo Last Highlight Card inside (-) Sheet */
+.undo-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--well);
+  border-radius:16px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+.undo-banner-meta{min-width:0}
+.undo-banner-kicker{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.undo-banner-val{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Cap Quick Chips */
+.cap-chips{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+  margin-top:10px;
+}
+.cap-chip{
+  border:1px solid var(--hairline);
+  background:var(--well);
+  border-radius:11px;
+  padding:9px 4px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;
+}
+.cap-chip:hover{background:var(--accent-soft);color:var(--accent)}
+
+/* Toast positioned cleanly above thumb bar */
+.toast{
+  position:fixed;
+  z-index:60;
+  bottom:calc(142px + var(--safe-bottom));
+  left:50%;
+  transform:translate(-50%,12px);
+  background:var(--ink);
+  color:#fffdf8;
+  padding:10px 16px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:600;
+  box-shadow:var(--shadow-dock);
+  opacity:0;
+  pointer-events:none;
+  transition:.18s;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  white-space:nowrap;
+  max-width:calc(100% - 32px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{
+  border:0;
+  background:transparent;
+  color:var(--cap-ok);
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.03em;
+  padding:2px;
+}
+
+@media(min-width:560px){
+  .app{padding-top:24px}
+}
+@media(max-width:360px){
+  .app{padding-left:12px;padding-right:12px}
+  .preset-grid{grid-template-columns:repeat(3,1fr)}
+  .sheet-cats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div class="brand-name">Pesa<span>.</span></div>
+      <span class="status-dot" id="storage-dot" title="Saved locally on this device"></span>
+    </div>
+    <div class="date-stepper" aria-label="Select date">
+      <button type="button" class="step-btn" id="prev-day" aria-label="Previous day">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <label class="date-pill-wrap">
+        <span id="date-pill-text">Today</span>
+        <input id="home-date" type="date" aria-label="Choose date">
+      </label>
+      <button type="button" class="step-btn" id="next-day" aria-label="Next day">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TODAY SCREEN -->
+    <section id="screen-home" class="screen active">
+      <!-- 3-Layer Overlapping Card Stack -->
+      <div class="card-stack">
+        <!-- Layer 1: Clean Hero Total (Zero Top-Spend Clutter) -->
+        <section class="hero-layer" aria-label="Daily total">
+          <div class="hero-top">
+            <div class="hero-kicker">Spent <span id="hero-date-caption">today</span></div>
+            <div class="hero-pill" id="day-entries-pill">0 entries</div>
+          </div>
+          <div class="hero-amount">
+            <span class="hero-currency">TSh</span>
+            <span class="hero-number" id="day-total">0</span>
+          </div>
+        </section>
+
+        <!-- Layer 2: Overlapping Warm-Cream Recents Paired with Top Spend -->
+        <section class="recents-layer" aria-label="Recent activity and top spend">
+          <div class="recents-head">
+            <div class="recents-title-group">
+              <h2 class="layer-title">Recent</h2>
+              <span class="top-spend-pill empty-pill" id="top-spend-pill">No spend yet</span>
+            </div>
+            <button type="button" class="text-link" id="see-history">All →</button>
+          </div>
+          <div id="recent-list" class="list"></div>
+        </section>
+
+        <!-- Layer 3: Overlapping Deep-Teal Daily Cap Bar -->
+        <section class="cap-layer" id="cap-card" role="button" tabindex="0" aria-label="Daily spending cap">
+          <div class="cap-head">
+            <span class="cap-label" id="cap-title">
+              Daily cap · TSh 8,000
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <span class="cap-status" id="cap-status">TSh 8,000 left</span>
+          </div>
+          <div class="cap-track">
+            <div class="cap-fill" id="cap-fill" style="width:0%"></div>
+            <div class="cap-marker" id="cap-marker"></div>
+            <div class="cap-overflow" id="cap-overflow"></div>
+          </div>
+          <div class="cap-foot">
+            <span id="cap-percent">0% of daily cap</span>
+            <span>Tap to adjust cap</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Secondary Stats Below the Fold -->
+      <div class="stats-section">
+        <section class="panel">
+          <div class="block-head">
+            <h2 class="block-title">By category</h2>
+            <span class="block-meta" id="category-total-label">0 active</span>
+          </div>
+          <div id="category-breakdown" class="category-breakdown"></div>
+        </section>
+
+        <section class="panel">
+          <div class="block-head">
+            <h2 class="block-title">Hourly pace</h2>
+            <span class="block-meta">12am – 11pm</span>
+          </div>
+          <div class="hourly-chart" id="hourly-chart" aria-label="Hourly spending chart"></div>
+          <div class="hour-labels"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TALLY SCREEN -->
+    <section id="screen-tally" class="screen">
+      <div class="hero-layer" style="padding:22px 22px 24px">
+        <div class="hero-top">
+          <div class="hero-kicker">Tally spending today</div>
+          <div class="hero-pill" id="tally-units-pill">0 items</div>
+        </div>
+        <div class="hero-amount" style="margin-top:14px">
+          <span class="hero-currency">TSh</span>
+          <span class="hero-number" id="tally-total" style="font-size:clamp(34px,9.5vw,44px)">0</span>
+        </div>
+      </div>
+
+      <div id="tally-grid" class="tally-grid"></div>
+    </section>
+
+    <!-- RECORDS SCREEN -->
+    <section id="screen-history" class="screen">
+      <div class="filter-bar">
+        <input class="control-input" id="history-date" type="date" aria-label="Filter by date">
+        <select class="control-input" id="history-filter" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="block-head">
+          <h2 class="block-title" id="history-day-title">Transactions</h2>
+          <span class="block-meta" id="history-count">0 entries</span>
+        </div>
+        <div id="history-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="block-head">
+          <h2 class="block-title">Appearance</h2>
+          <span class="block-meta">Card palette</span>
+        </div>
+        <div class="theme-grid" id="theme-picker">
+          <button type="button" class="theme-chip active" data-set-theme="forest">
+            <span class="swatch-trio"><i style="background:#1b5c47"></i><i style="background:#fcf6eb"></i><i style="background:#103833"></i></span>
+            Forest
+          </button>
+          <button type="button" class="theme-chip" data-set-theme="brave">
+            <span class="swatch-trio"><i style="background:#a42235"></i><i style="background:#f8e6cc"></i><i style="background:#134d47"></i></span>
+            Brave
+          </button>
+          <button type="button" class="theme-chip" data-set-theme="terracotta">
+            <span class="swatch-trio"><i style="background:#aa3c19"></i><i style="background:#fbf1e2"></i><i style="background:#153e38"></i></span>
+            Terracotta
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="block-head">
+          <h2 class="block-title">Backup &amp; export</h2>
+          <span class="block-meta">On this device</span>
+        </div>
+        <div class="tools-grid">
+          <button type="button" class="tool-btn" id="export-json">
+            <span class="tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l4-4m-4 4l-4-4"/><path d="M5 19h14"/></svg></span>
+            JSON backup<small>Save full copy</small>
+          </button>
+          <button type="button" class="tool-btn" id="export-csv">
+            <span class="tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg></span>
+            Export CSV<small>For Sheets / Excel</small>
+          </button>
+          <button type="button" class="tool-btn" id="import-backup">
+            <span class="tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l4 4m-4-4L8 7"/><path d="M5 19h14"/></svg></span>
+            Restore JSON<small>Load saved file</small>
+          </button>
+          <button type="button" class="tool-btn danger" id="clear-data">
+            <span class="tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></span>
+            Clear data<small>Reset device</small>
+          </button>
+        </div>
+        <input type="file" id="backup-file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Always-Floating Fingerprint-Level Thumb Controls: (-) Remove & (+) Add -->
+<div class="thumb-bar" aria-label="Quick actions">
+  <button type="button" class="thumb-btn thumb-minus" id="fab-remove" aria-label="Remove or undo expense" title="Remove expense">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+  </button>
+  <button type="button" class="thumb-btn thumb-plus" id="fab-add" aria-label="Add expense" title="Add expense">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<!-- Floating Glass 3-Tab Dock -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button type="button" class="nav-btn active" data-screen="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+    <span>Today</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="tally">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><path d="M16.75 13.75v6M13.75 16.75h6"/></svg>
+    <span>Tally</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+    <span>Records</span>
+  </button>
+</nav>
+
+<!-- (+) Unified Quick-Add & Custom Expense Pop-up Sheet -->
+<div class="overlay" id="add-overlay" role="dialog" aria-modal="true" aria-labelledby="add-sheet-title">
+  <form class="sheet" id="expense-form">
+    <div class="sheet-head">
+      <div class="sheet-title" id="add-sheet-title">Add expense</div>
+      <button type="button" class="close-btn" data-close="add-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <label class="field-label" style="margin-top:2px">Category</label>
+    <div class="sheet-cats" id="expense-categories"></div>
+
+    <div class="field-row-head">
+      <label class="field-label">Quick add (tap to log)</label>
+      <button type="button" class="text-link" id="toggle-edit-presets">Edit buttons</button>
+    </div>
+    <div class="preset-grid" id="preset-grid"></div>
+    <div class="preset-editor" id="preset-editor">
+      <input class="text-input" id="new-preset-input" type="number" min="50" step="50" inputmode="numeric" placeholder="Add amount (e.g. 1500)">
+      <button type="button" class="small-solid" id="add-preset-btn">+ Add</button>
+      <button type="button" class="small-ghost" id="reset-presets-btn" title="Restore defaults">Reset</button>
+    </div>
+
+    <div class="divider-label">or custom amount</div>
+
+    <div class="amount-input-wrap">
+      <span class="currency">TSh</span>
+      <input class="amount-input" id="expense-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0">
+    </div>
+    <label class="field-label" for="expense-note">Note (optional)</label>
+    <input class="text-input" id="expense-note" type="text" maxlength="80" placeholder="e.g. Lunch, daladala, bundle">
+    <div class="sheet-actions">
+      <button type="button" class="secondary" data-close="add-overlay">Cancel</button>
+      <button type="submit" class="primary">Save expense</button>
+    </div>
+  </form>
+</div>
+
+<!-- (-) Remove / Undo Pop-up Sheet -->
+<div class="overlay" id="remove-overlay" role="dialog" aria-modal="true" aria-labelledby="remove-sheet-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="remove-sheet-title">Remove entry</div>
+      <button type="button" class="close-btn" data-close="remove-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="remove-undo-slot"></div>
+    <div class="block-head" style="margin-bottom:8px">
+      <span class="field-label" style="margin:0" id="remove-day-label">Entries for Today</span>
+      <span class="block-meta" id="remove-day-total">TSh 0</span>
+    </div>
+    <div id="remove-list" class="list"></div>
+  </div>
+</div>
+
+<!-- Daily Cap Pop-up Sheet -->
+<div class="overlay" id="cap-overlay" role="dialog" aria-modal="true" aria-labelledby="cap-sheet-title">
+  <form class="sheet" id="cap-form">
+    <div class="sheet-head">
+      <div class="sheet-title" id="cap-sheet-title">Daily cap</div>
+      <button type="button" class="close-btn" data-close="cap-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <label class="field-label" for="cap-input" style="margin-top:2px">Target limit per day (0 to hide bar)</label>
+    <div class="amount-input-wrap">
+      <span class="currency">TSh</span>
+      <input class="amount-input" id="cap-input" type="number" min="0" step="100" inputmode="numeric" placeholder="8000" required>
+    </div>
+    <div class="cap-chips">
+      <button type="button" class="cap-chip" data-cap-preset="5000">5,000</button>
+      <button type="button" class="cap-chip" data-cap-preset="8000">8,000</button>
+      <button type="button" class="cap-chip" data-cap-preset="10000">10,000</button>
+      <button type="button" class="cap-chip" data-cap-preset="15000">15,000</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="secondary" data-close="cap-overlay">Cancel</button>
+      <button type="submit" class="primary">Update cap</button>
+    </div>
+  </form>
+</div>
+
+<!-- Tally Button Editor Sheet -->
+<div class="overlay" id="tally-overlay" role="dialog" aria-modal="true" aria-labelledby="tally-sheet-title">
+  <form class="sheet" id="tally-form">
+    <div class="sheet-head">
+      <div class="sheet-title" id="tally-sheet-title">New tally button</div>
+      <button type="button" class="close-btn" data-close="tally-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <label class="field-label" for="tally-name" style="margin-top:2px">Item name</label>
+    <input class="text-input" id="tally-name" maxlength="35" placeholder="e.g. Soft drink" required>
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="tally-price">Price (TSh)</label>
+        <input class="text-input" id="tally-price" type="number" min="1" step="1" inputmode="numeric" placeholder="500" required>
+      </div>
+      <div>
+        <label class="field-label" for="tally-emoji">Icon</label>
+        <select class="text-input" id="tally-emoji">
+          <option>🥤</option><option>💧</option><option>🍪</option><option>🚌</option>
+          <option>📱</option><option>🎟️</option><option>☕</option><option>🧾</option>
+        </select>
+      </div>
+    </div>
+    <label class="field-label">Category</label>
+    <div class="sheet-cats" id="tally-categories"></div>
+    <div class="sheet-actions">
+      <button type="button" class="secondary" data-close="tally-overlay">Cancel</button>
+      <button type="submit" class="primary">Save button</button>
+    </div>
+  </form>
+</div>
+
+<!-- Edit Expense Sheet -->
+<div class="overlay" id="edit-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-sheet-title">
+  <form class="sheet" id="edit-form">
+    <div class="sheet-head">
+      <div class="sheet-title" id="edit-sheet-title">Edit entry</div>
+      <button type="button" class="close-btn" data-close="edit-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <label class="field-label" for="edit-amount" style="margin-top:2px">Amount (TSh)</label>
+    <input class="text-input" id="edit-amount" type="number" min="1" step="1" inputmode="numeric" required>
+    <label class="field-label">Category</label>
+    <div class="sheet-cats" id="edit-categories"></div>
+    <label class="field-label" for="edit-note">Note</label>
+    <input class="text-input" id="edit-note" maxlength="80" placeholder="Optional note">
+    <div class="sheet-actions">
+      <button type="button" class="secondary" data-close="edit-overlay">Cancel</button>
+      <button type="submit" class="primary">Update</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirm Sheet -->
+<div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="confirm-title">Confirm</div>
+      <button type="button" class="close-btn" data-close="confirm-overlay" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p id="confirm-message" style="color:var(--muted);font-size:13.5px;line-height:1.55;margin:0">This action cannot be undone.</p>
+    <div class="sheet-actions">
+      <button type="button" class="secondary" data-close="confirm-overlay">Cancel</button>
+      <button type="button" class="primary" id="confirm-action" style="background:var(--danger)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-message">Saved</span>
+  <button type="button" id="toast-action">UNDO</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'pesa.daily.v1';
+  const DEFAULT_PRESETS = [500, 1000, 2000, 5000];
+  const DEFAULT_CAP = 8000;
+
+  const ICONS = {
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h14v2a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-2z"/><path d="M18 12h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 7c0-1.2 1-1.8 1-3M12 7c0-1.2 1-1.8 1-3"/></svg>',
+    transport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/><path d="M7.5 14h.01M16.5 14h.01"/></svg>',
+    data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',
+    voucher: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5"/><path d="M6.5 9.5V19.5h11V9.5"/></svg>',
+    other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z"/><path d="M9 9h6M9 13h4"/></svg>',
+    plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>'
+  };
+
+  const CATEGORIES = [
+    {id:'food',name:'Food & drink',short:'Food'},
+    {id:'transport',name:'Transport',short:'Transport'},
+    {id:'data',name:'Airtime & data',short:'Airtime'},
+    {id:'voucher',name:'Voucher / help',short:'Voucher'},
+    {id:'home',name:'Home',short:'Home'},
+    {id:'other',name:'Other',short:'Other'}
+  ];
+
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const fmtNum = n => Math.round(Number(n)||0).toLocaleString('en-US');
+  const money = n => 'TSh ' + fmtNum(n);
+  const pad = n => String(n).padStart(2,'0');
+  const localDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const nowISO = () => new Date().toISOString();
+  const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const today = () => localDate(new Date());
+  const category = id => CATEGORIES.find(c=>c.id===id) || CATEGORIES[CATEGORIES.length-1];
+  const catIcon = id => ICONS[id] || ICONS.other;
+  const safeNumber = v => Number.isFinite(Number(v)) && Number(v)>0 ? Math.round(Number(v)) : 0;
+  const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
+
+  let state = loadState();
+  let expenseCategory = 'food';
+  let tallyCategory = 'food';
+  let editCategory = 'other';
+  let editingId = null;
+  let pendingConfirm = null;
+  let toastActionFn = null;
+  let toastTimer = null;
+  let tallyEditingId = null;
+  let editingPresets = false;
+
+  function defaultState(){
+    return {
+      version:1,
+      entries:[],
+      tallyItems:[
+        {id:'default-soda',name:'Soft drink',price:500,emoji:'🥤',category:'food'},
+        {id:'default-water',name:'Water bottle',price:500,emoji:'💧',category:'food'},
+        {id:'default-voucher',name:'Send voucher',price:1000,emoji:'🎟️',category:'voucher'}
+      ],
+      quickAmounts:[...DEFAULT_PRESETS],
+      dailyCap:DEFAULT_CAP,
+      theme:'forest'
+    };
+  }
+
+  function normalizeState(parsed){
+    const base = defaultState();
+    return {
+      version:1,
+      entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+      tallyItems: Array.isArray(parsed.tallyItems) ? parsed.tallyItems : base.tallyItems,
+      quickAmounts: Array.isArray(parsed.quickAmounts) ? parsed.quickAmounts.map(safeNumber).filter(Boolean) : [...DEFAULT_PRESETS],
+      dailyCap: Number.isFinite(Number(parsed.dailyCap)) && Number(parsed.dailyCap) >= 0 ? Math.round(Number(parsed.dailyCap)) : DEFAULT_CAP,
+      theme: ['forest','brave','terracotta'].includes(parsed.theme) ? parsed.theme : 'forest'
+    };
+  }
+
+  function loadState(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.entries)) throw new Error('Invalid local data');
+      return normalizeState(parsed);
+    } catch(err) {
+      console.warn('Could not read saved data:',err);
+      return defaultState();
+    }
+  }
+
+  function saveState(){
+    try {
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      $('#storage-dot').classList.remove('warn');
+    } catch(err){
+      console.error(err);
+      $('#storage-dot').classList.add('warn');
+      showToast('Storage issue — export backup');
+    }
+  }
+
+  function applyTheme(theme){
+    const t = ['forest','brave','terracotta'].includes(theme) ? theme : 'forest';
+    document.documentElement.setAttribute('data-theme', t);
+    $$('[data-set-theme]').forEach(btn => btn.classList.toggle('active', btn.dataset.setTheme === t));
+  }
+
+  function showToast(message, actionLabel='', actionFn=null){
+    clearTimeout(toastTimer);
+    $('#toast-message').textContent=message;
+    const btn = $('#toast-action');
+    toastActionFn = actionFn;
+    if(actionLabel && actionFn){
+      btn.textContent = actionLabel;
+      btn.style.display = 'inline';
+    } else {
+      btn.style.display = 'none';
+    }
+    $('#toast').classList.add('show');
+    toastTimer=setTimeout(()=>$('#toast').classList.remove('show'), 4000);
+  }
+
+  function addEntry({amount,categoryId,note='',tallyItemId=null,at=nowISO()}){
+    const value=safeNumber(amount);
+    if(!value) return null;
+    const entry={id:makeId(),amount:value,category:categoryId||'other',note:(note||'').trim().slice(0,80),at,tallyItemId};
+    state.entries.push(entry);
+    saveState();
+    buzz();
+    $('#home-date').value=today();
+    $('#history-date').value=today();
+    render();
+    showToast(`${money(value)} · ${category(entry.category).short}`, 'UNDO', () => {
+      removeEntryById(entry.id, true);
+    });
+    return entry;
+  }
+
+  function removeEntryById(id, quietUndo=false){
+    const idx = state.entries.findIndex(e => e.id === id);
+    if(idx < 0) return;
+    const removed = state.entries.splice(idx, 1)[0];
+    saveState();
+    buzz();
+    render();
+    if(quietUndo){
+      showToast('Last entry undone');
+    } else {
+      showToast(`Removed ${money(removed.amount)}`, 'RESTORE', () => {
+        state.entries.splice(Math.min(idx, state.entries.length), 0, removed);
+        saveState();
+        render();
+        showToast('Entry restored');
+      });
+    }
+  }
+
+  function entriesFor(date){
+    return state.entries.filter(e=>localDate(new Date(e.at))===date).sort((a,b)=>new Date(b.at)-new Date(a.at));
+  }
+  function sum(entries){return entries.reduce((s,e)=>s+safeNumber(e.amount),0);}
+  function fmtTime(iso){return new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+  function fmtDateShort(date){
+    if(date===today()) return 'Today';
+    const d = new Date(date+'T12:00:00');
+    const yest = new Date(); yest.setDate(yest.getDate()-1);
+    if(date===localDate(yest)) return 'Yesterday';
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  }
+  function fmtDateLong(date){
+    return new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  }
+  function shiftDate(dateStr, delta){
+    const d = new Date((dateStr || today()) + 'T12:00:00');
+    d.setDate(d.getDate() + delta);
+    return localDate(d);
+  }
+  function escapeHTML(s){
+    return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderCategoryChips(containerId,selected,onSelect){
+    const el=$(containerId);
+    el.innerHTML='';
+    CATEGORIES.forEach(c=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='cat-chip'+(selected===c.id?' selected':'');
+      b.innerHTML=`${catIcon(c.id)}<span>${escapeHTML(c.short)}</span>`;
+      b.addEventListener('click',()=>onSelect(c.id));
+      el.appendChild(b);
+    });
+  }
+
+  function renderPresets(){
+    const grid = $('#preset-grid');
+    grid.innerHTML = '';
+    if(!state.quickAmounts.length){
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;padding:10px 4px">No quick buttons. Tap Edit buttons to add your own.</div>';
+    } else {
+      state.quickAmounts.forEach((amt, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'preset-wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn';
+        btn.innerHTML = `${fmtNum(amt)}<small>TSh</small>`;
+        btn.addEventListener('click', () => {
+          if(editingPresets) return;
+          addEntry({amount:amt, categoryId:expenseCategory});
+          closeOverlay('#add-overlay');
+        });
+        wrap.appendChild(btn);
+        if(editingPresets){
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'preset-del';
+          del.setAttribute('aria-label', `Remove ${fmtNum(amt)}`);
+          del.textContent = '×';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.quickAmounts.splice(idx, 1);
+            saveState();
+            renderPresets();
+          });
+          wrap.appendChild(del);
+        }
+        grid.appendChild(wrap);
+      });
+    }
+    $('#toggle-edit-presets').textContent = editingPresets ? 'Done' : 'Edit buttons';
+    $('#preset-editor').classList.toggle('show', editingPresets);
+  }
+
+  function renderCapCard(total){
+    const cap = state.dailyCap;
+    const titleEl = $('#cap-title');
+    const statusEl = $('#cap-status');
+    const fillEl = $('#cap-fill');
+    const markerEl = $('#cap-marker');
+    const overflowEl = $('#cap-overflow');
+    const pctEl = $('#cap-percent');
+    const editSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+    fillEl.className = 'cap-fill';
+    statusEl.className = 'cap-status';
+    markerEl.style.display = 'none';
+    overflowEl.style.display = 'none';
+
+    if(!cap || cap <= 0){
+      titleEl.innerHTML = `Daily cap · Off ${editSvg}`;
+      statusEl.textContent = 'Set limit';
+      fillEl.style.width = '0%';
+      pctEl.textContent = 'No daily cap active';
+      return;
+    }
+
+    titleEl.innerHTML = `Daily cap · ${money(cap)} ${editSvg}`;
+    const ratio = total / cap;
+    const pct = Math.round(ratio * 100);
+
+    if(total <= cap){
+      const left = cap - total;
+      fillEl.style.width = `${Math.min(100, ratio * 100)}%`;
+      if(ratio >= 0.8){
+        fillEl.classList.add('warn');
+        statusEl.classList.add('warn');
+      }
+      statusEl.textContent = left === 0 ? 'At daily cap' : `${money(left)} left`;
+      pctEl.textContent = `${pct}% of daily cap`;
+    } else {
+      const over = total - cap;
+      const capPos = Math.max(12, Math.min(88, (cap / total) * 100));
+      fillEl.classList.add('over-base');
+      fillEl.style.width = `${capPos}%`;
+      markerEl.style.display = 'block';
+      markerEl.style.left = `${capPos}%`;
+      overflowEl.style.display = 'block';
+      overflowEl.style.left = `${capPos}%`;
+      overflowEl.style.width = `${100 - capPos}%`;
+      statusEl.classList.add('over');
+      statusEl.textContent = `+${money(over)} over`;
+      pctEl.textContent = `${pct}% · exceeded cap`;
+    }
+  }
+
+  function renderHome(){
+    const date=$('#home-date').value||today();
+    const rows=entriesFor(date);
+    const total=sum(rows);
+    const count=rows.length;
+
+    $('#date-pill-text').textContent=fmtDateShort(date);
+    $('#hero-date-caption').textContent=date===today()?'today':fmtDateShort(date).toLowerCase();
+    $('#day-total').textContent=fmtNum(total);
+    $('#day-entries-pill').textContent=`${count} ${count===1?'entry':'entries'}`;
+
+    const sums=CATEGORIES.map(c=>({...c,total:sum(rows.filter(e=>e.category===c.id))}))
+      .filter(c=>c.total>0)
+      .sort((a,b)=>b.total-a.total);
+
+    // Top Spend paired with Recents on Layer 2
+    const topPill = $('#top-spend-pill');
+    if(!sums.length){
+      topPill.className = 'top-spend-pill empty-pill';
+      topPill.textContent = 'No spend yet';
+    } else {
+      const top = sums[0];
+      topPill.className = 'top-spend-pill';
+      topPill.innerHTML = `${catIcon(top.id)}<span>Top: ${escapeHTML(top.short)} · ${fmtNum(top.total)}</span>`;
+    }
+
+    // Recent rows inside Layer 2 (clean top 3)
+    const recent=$('#recent-list');
+    recent.innerHTML='';
+    if(!rows.length){
+      recent.innerHTML='<div class="empty" style="padding:14px 4px">Tap <strong>+</strong> below to log an expense.</div>';
+    } else {
+      rows.slice(0,3).forEach(e=>recent.appendChild(makeEntryRow(e,false)));
+    }
+
+    // Daily Cap Bar inside Layer 3
+    renderCapCard(total);
+
+    // Update (-) button quiet state
+    $('#fab-remove').classList.toggle('empty-state', !rows.length);
+
+    // Lower Stats: Category Breakdown
+    const breakdown=$('#category-breakdown');
+    breakdown.innerHTML='';
+    $('#category-total-label').textContent=`${sums.length} active`;
+    if(!sums.length){
+      breakdown.innerHTML='<div class="empty">No category activity yet.</div>';
+    } else {
+      sums.forEach(c=>{
+        const row=document.createElement('div');
+        row.className='break-row';
+        row.innerHTML=`<div class="break-name">${catIcon(c.id)}<span>${escapeHTML(c.short)}</span></div><div class="break-track"><div class="break-fill" style="width:${(c.total/total)*100}%"></div></div><div class="break-value">${money(c.total)}</div>`;
+        breakdown.appendChild(row);
+      });
+    }
+
+    // Lower Stats: Hourly Pace
+    const hours=Array(24).fill(0);
+    rows.forEach(e=>{hours[new Date(e.at).getHours()]+=safeNumber(e.amount);});
+    const max=Math.max(1,...hours);
+    $('#hourly-chart').innerHTML='';
+    hours.forEach((v,h)=>{
+      const bar=document.createElement('div');
+      bar.className='hour-bar'+(h===new Date().getHours()&&date===today()?' active':'');
+      bar.title=`${pad(h)}:00 — ${money(v)}`;
+      const inner=document.createElement('span');
+      inner.style.height=`${v?Math.max(7,(v/max)*66):3}px`;
+      inner.style.opacity=v?1:.35;
+      bar.appendChild(inner);
+      $('#hourly-chart').appendChild(bar);
+    });
+  }
+
+  function makeEntryRow(e, withDelete=false){
+    const c=category(e.category);
+    const row=document.createElement('div');
+    row.className=withDelete?'record-entry':'entry';
+    const title=e.note||c.name;
+    const isTally=!!e.tallyItemId;
+    row.innerHTML=`<div class="entry-icon">${catIcon(c.id)}</div><div class="entry-main"><div class="entry-title">${escapeHTML(title)}</div><div class="entry-meta">${fmtTime(e.at)}${isTally?' · tally':''}</div></div><div class="entry-amount">−${fmtNum(e.amount)}</div>${withDelete?`<button type="button" class="delete-btn" aria-label="Delete entry" title="Delete">${ICONS.close}</button>`:''}`;
+    row.querySelector('.entry-main').addEventListener('click',()=>openEdit(e.id));
+    if(withDelete){
+      row.querySelector('.delete-btn').addEventListener('click',()=>removeEntryById(e.id));
+    }
+    return row;
+  }
+
+  function renderRemoveSheet(){
+    const date = $('#home-date').value || today();
+    const rows = entriesFor(date);
+    $('#remove-day-label').textContent = `Entries · ${fmtDateShort(date)}`;
+    $('#remove-day-total').textContent = money(sum(rows));
+
+    const undoSlot = $('#remove-undo-slot');
+    undoSlot.innerHTML = '';
+    if(rows.length){
+      const latest = rows[0];
+      const c = category(latest.category);
+      const banner = document.createElement('div');
+      banner.className = 'undo-banner';
+      banner.innerHTML = `<div class="undo-banner-meta"><div class="undo-banner-kicker">Latest entry</div><div class="undo-banner-val">${escapeHTML(latest.note||c.name)} · ${money(latest.amount)}</div></div><button type="button" class="remove-pill">Undo last</button>`;
+      banner.querySelector('button').addEventListener('click', () => {
+        removeEntryById(latest.id);
+        renderRemoveSheet();
+      });
+      undoSlot.appendChild(banner);
+    }
+
+    const list = $('#remove-list');
+    list.innerHTML = '';
+    if(!rows.length){
+      list.innerHTML = '<div class="empty">Nothing to remove for this day.</div>';
+      return;
+    }
+    rows.forEach(e => {
+      const c = category(e.category);
+      const row = document.createElement('div');
+      row.className = 'entry';
+      row.innerHTML = `<div class="entry-icon">${catIcon(c.id)}</div><div class="entry-main"><div class="entry-title">${escapeHTML(e.note||c.name)}</div><div class="entry-meta">${fmtTime(e.at)} · −${fmtNum(e.amount)}</div></div><button type="button" class="remove-pill">Remove</button>`;
+      row.querySelector('.remove-pill').addEventListener('click', () => {
+        removeEntryById(e.id);
+        renderRemoveSheet();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderTally(){
+    const todayRows=entriesFor(today());
+    const total=todayRows.filter(e=>e.tallyItemId);
+    $('#tally-total').textContent=fmtNum(sum(total));
+    $('#tally-units-pill').textContent=`${total.length} ${total.length===1?'item':'items'}`;
+
+    const grid=$('#tally-grid');
+    grid.innerHTML='';
+    state.tallyItems.forEach(item=>{
+      const rows=todayRows.filter(e=>e.tallyItemId===item.id);
+      const card=document.createElement('article');
+      card.className='tally-card';
+      card.innerHTML=`<div class="tally-card-top"><span class="tally-emoji">${escapeHTML(item.emoji||'🥤')}</span><span class="tally-today">${rows.length} today</span></div><div class="tally-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div><div class="tally-price">${money(item.price)}</div><div class="tally-bottom"><div class="tally-count">${rows.length}</div><button type="button" class="tally-plus" aria-label="Add one ${escapeHTML(item.name)}">${ICONS.plus}</button></div><div class="tally-links"><button type="button" class="edit-tally">Edit</button><button type="button" class="remove-tally danger">Remove</button></div>`;
+      card.querySelector('.tally-plus').addEventListener('click',()=>addEntry({amount:item.price,categoryId:item.category,note:item.name,tallyItemId:item.id}));
+      card.querySelector('.edit-tally').addEventListener('click',()=>openTallyEditor(item.id));
+      card.querySelector('.remove-tally').addEventListener('click',()=>confirmRemoveTally(item.id));
+      grid.appendChild(card);
+    });
+    const add=document.createElement('button');
+    add.type='button';
+    add.className='add-tally-card';
+    add.innerHTML=`${ICONS.plus}<span>New button</span>`;
+    add.addEventListener('click',()=>openTallyEditor(null));
+    grid.appendChild(add);
+  }
+
+  function renderHistory(){
+    const date=$('#history-date').value||today();
+    const filter=$('#history-filter').value||'all';
+    const rows=entriesFor(date).filter(e=>filter==='all'||e.category===filter);
+    $('#history-day-title').textContent=fmtDateLong(date);
+    $('#history-count').textContent=`${rows.length} · ${money(sum(rows))}`;
+
+    const list=$('#history-list');
+    list.innerHTML='';
+    if(!rows.length){
+      list.innerHTML='<div class="empty">No entries for this filter.</div>';
+      return;
+    }
+    rows.forEach(e=>list.appendChild(makeEntryRow(e,true)));
+  }
+
+  function render(){
+    renderHome();
+    renderTally();
+    renderHistory();
+  }
+
+  function showScreen(name){
+    $$('.screen').forEach(s=>s.classList.toggle('active',s.id===`screen-${name}`));
+    $$('.nav-btn[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(name==='history') renderHistory();
+    if(name==='tally') renderTally();
+  }
+
+  function openOverlay(id){$(id).classList.add('show');document.body.style.overflow='hidden';}
+  function closeOverlay(id){$(id).classList.remove('show');if(!$('.overlay.show'))document.body.style.overflow='';}
+
+  function openAddSheet(){
+    editingPresets = false;
+    renderExpenseCategories();
+    renderPresets();
+    $('#expense-amount').value='';
+    $('#expense-note').value='';
+    openOverlay('#add-overlay');
+  }
+  function renderExpenseCategories(){
+    renderCategoryChips('#expense-categories', expenseCategory, id => {
+      expenseCategory = id;
+      renderExpenseCategories();
+    });
+  }
+
+  function openRemoveSheet(){
+    renderRemoveSheet();
+    openOverlay('#remove-overlay');
+  }
+
+  function openCapSheet(){
+    $('#cap-input').value = state.dailyCap || 0;
+    openOverlay('#cap-overlay');
+    setTimeout(()=>$('#cap-input').focus(), 80);
+  }
+
+  function openTallyEditor(id){
+    tallyEditingId=id;
+    tallyCategory='food';
+    const item=state.tallyItems.find(x=>x.id===id);
+    $('#tally-sheet-title').textContent=item?'Edit button':'New tally button';
+    $('#tally-name').value=item?.name||'';
+    $('#tally-price').value=item?.price||'';
+    $('#tally-emoji').value=item?.emoji||'🥤';
+    tallyCategory=item?.category||'food';
+    renderTallyCategories();
+    openOverlay('#tally-overlay');
+    setTimeout(()=>$('#tally-name').focus(),90);
+  }
+  function renderTallyCategories(){renderCategoryChips('#tally-categories',tallyCategory,id=>{tallyCategory=id;renderTallyCategories();});}
+
+  function openEdit(id){
+    const e=state.entries.find(x=>x.id===id);
+    if(!e) return;
+    editingId=id;
+    editCategory=e.category;
+    $('#edit-amount').value=e.amount;
+    $('#edit-note').value=e.note||'';
+    renderEditCategories();
+    openOverlay('#edit-overlay');
+  }
+  function renderEditCategories(){renderCategoryChips('#edit-categories',editCategory,id=>{editCategory=id;renderEditCategories();});}
+
+  function askConfirm(title,message,fn){
+    $('#confirm-title').textContent=title;
+    $('#confirm-message').textContent=message;
+    pendingConfirm=fn;
+    openOverlay('#confirm-overlay');
+  }
+  function confirmRemoveTally(id){
+    const item=state.tallyItems.find(x=>x.id===id);
+    askConfirm('Remove button?',`Remove “${item?.name||'this button'}”? Past logged entries stay in Records.`,()=>{
+      state.tallyItems=state.tallyItems.filter(x=>x.id!==id);
+      saveState();
+      render();
+      showToast('Button removed');
+    });
+  }
+
+  // Navigation & Primary Events
+  $$('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+  $('#fab-add').addEventListener('click', openAddSheet);
+  $('#fab-remove').addEventListener('click', openRemoveSheet);
+  $('#see-history').addEventListener('click',()=>showScreen('history'));
+  $('#cap-card').addEventListener('click', openCapSheet);
+  $('#cap-card').addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openCapSheet(); } });
+
+  // Date controls
+  $('#home-date').value=today();
+  $('#history-date').value=today();
+  $('#home-date').addEventListener('change',()=>{
+    $('#history-date').value=$('#home-date').value;
+    renderHome();
+  });
+  $('#history-date').addEventListener('change',renderHistory);
+  $('#prev-day').addEventListener('click',()=>{
+    const next=shiftDate($('#home-date').value,-1);
+    $('#home-date').value=next;
+    $('#history-date').value=next;
+    renderHome();
+  });
+  $('#next-day').addEventListener('click',()=>{
+    const next=shiftDate($('#home-date').value,1);
+    $('#home-date').value=next;
+    $('#history-date').value=next;
+    renderHome();
+  });
+
+  // Quick-Add Preset Manager
+  $('#toggle-edit-presets').addEventListener('click', () => {
+    editingPresets = !editingPresets;
+    renderPresets();
+    if(editingPresets) setTimeout(() => $('#new-preset-input').focus(), 60);
+  });
+  $('#add-preset-btn').addEventListener('click', () => {
+    const val = safeNumber($('#new-preset-input').value);
+    if(!val){ $('#new-preset-input').focus(); return; }
+    if(!state.quickAmounts.includes(val)){
+      state.quickAmounts.push(val);
+      state.quickAmounts.sort((a,b) => a - b);
+      saveState();
+    }
+    $('#new-preset-input').value = '';
+    renderPresets();
+  });
+  $('#reset-presets-btn').addEventListener('click', () => {
+    state.quickAmounts = [...DEFAULT_PRESETS];
+    saveState();
+    renderPresets();
+  });
+
+  // Daily Cap Presets & Form
+  $$('[data-cap-preset]').forEach(b => b.addEventListener('click', () => {
+    $('#cap-input').value = b.dataset.capPreset;
+  }));
+  $('#cap-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = Number($('#cap-input').value);
+    state.dailyCap = Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : DEFAULT_CAP;
+    saveState();
+    renderHome();
+    closeOverlay('#cap-overlay');
+    showToast(state.dailyCap > 0 ? `Daily cap set to ${money(state.dailyCap)}` : 'Daily cap turned off');
+  });
+
+  // Theme Switcher
+  $$('[data-set-theme]').forEach(btn => btn.addEventListener('click', () => {
+    state.theme = btn.dataset.setTheme;
+    saveState();
+    applyTheme(state.theme);
+  }));
+
+  // Sheets & Forms
+  $('#toast-action').addEventListener('click', () => {
+    const fn = toastActionFn;
+    toastActionFn = null;
+    $('#toast').classList.remove('show');
+    if(fn) fn();
+  });
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeOverlay('#'+b.dataset.close)));
+  $$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay('#'+o.id);}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.overlay.show').forEach(o=>closeOverlay('#'+o.id));});
+
+  $('#expense-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const amount=safeNumber($('#expense-amount').value);
+    if(!amount){$('#expense-amount').focus();return;}
+    addEntry({amount,categoryId:expenseCategory,note:$('#expense-note').value});
+    closeOverlay('#add-overlay');
+  });
+
+  $('#tally-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('#tally-name').value.trim(),price=safeNumber($('#tally-price').value);
+    if(!name||!price) return;
+    if(tallyEditingId){
+      const item=state.tallyItems.find(x=>x.id===tallyEditingId);
+      if(item) Object.assign(item,{name,price,emoji:$('#tally-emoji').value,category:tallyCategory});
+    } else {
+      state.tallyItems.push({id:makeId(),name,price,emoji:$('#tally-emoji').value,category:tallyCategory});
+    }
+    saveState();
+    render();
+    closeOverlay('#tally-overlay');
+    showToast(tallyEditingId?'Button updated':'Button added');
+    tallyEditingId=null;
+  });
+
+  $('#edit-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const entry=state.entries.find(x=>x.id===editingId);
+    const amount=safeNumber($('#edit-amount').value);
+    if(!entry||!amount) return;
+    entry.amount=amount;
+    entry.category=editCategory;
+    entry.note=$('#edit-note').value.trim().slice(0,80);
+    saveState();
+    render();
+    closeOverlay('#edit-overlay');
+    showToast('Entry updated');
+  });
+
+  $('#confirm-action').addEventListener('click',()=>{
+    const fn=pendingConfirm;
+    pendingConfirm=null;
+    closeOverlay('#confirm-overlay');
+    if(fn) fn();
+  });
+
+  $('#history-filter').innerHTML='<option value="all">All categories</option>'+CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  $('#history-filter').addEventListener('change',renderHistory);
+
+  // Backup / Export
+  function download(name,content,type){
+    const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('#export-json').addEventListener('click',()=>{
+    const backup={...state,exportedAt:nowISO(),app:'Pesa Daily'};
+    download(`pesa-backup-${today()}.json`,JSON.stringify(backup,null,2),'application/json');
+    showToast('JSON backup saved');
+  });
+  $('#export-csv').addEventListener('click',()=>{
+    const lines=[['Date','Time','Amount TSh','Category','Note','Tally item'].join(',')];
+    [...state.entries].sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach(e=>{
+      const item=state.tallyItems.find(i=>i.id===e.tallyItemId);
+      const vals=[localDate(new Date(e.at)),fmtTime(e.at),e.amount,category(e.category).name,e.note||'',item?.name||''];
+      lines.push(vals.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    });
+    download(`pesa-expenses-${today()}.csv`,lines.join('\r\n'),'text/csv;charset=utf-8');
+    showToast('CSV exported');
+  });
+  $('#import-backup').addEventListener('click',()=>$('#backup-file').click());
+  $('#backup-file').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];
+    if(!file) return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(!parsed||!Array.isArray(parsed.entries)) throw new Error('Invalid Pesa backup file.');
+      askConfirm('Restore backup?',`Replace ${state.entries.length} current entries with ${parsed.entries.length} entries from this backup?`,()=>{
+        state=normalizeState(parsed);
+        saveState();
+        applyTheme(state.theme);
+        render();
+        showToast('Backup restored');
+      });
+    }catch(err){
+      showToast(err.message||'Could not read backup');
+    }
+    e.target.value='';
+  });
+  $('#clear-data').addEventListener('click',()=>askConfirm('Clear all data?','Permanently delete all entries and tally buttons from this browser?',()=>{
+    state=defaultState();
+    saveState();
+    applyTheme(state.theme);
+    render();
+    showToast('All data cleared');
+  }));
+
+  applyTheme(state.theme);
+  renderExpenseCategories();
+  renderTallyCategories();
+  renderPresets();
+  render();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline cache not installed:', err)));
+  }
+</script>
+</body>
+</html>

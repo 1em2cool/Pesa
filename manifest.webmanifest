@@ -1,0 +1,13 @@
+{
+  "name": "Pesa — Daily Expense Tracker",
+  "short_name": "Pesa",
+  "description": "Calm, offline-first daily expense tracker with layered card design and thumb-zone controls.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe5",
+  "theme_color": "#f4efe5",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
