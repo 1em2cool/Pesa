@@ -1,8 +1,11 @@
 'use strict';
-const CACHE_NAME = 'pesa-shell-v6';
+const CACHE_NAME = 'pesa-shell-v7';
 const APP_SHELL = [
   './',
   './index.html',
+  './styles.css',
+  './drive.js',
+  './app.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -27,8 +30,33 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   const isSameOrigin = url.origin === self.location.origin;
   const isFont = FONT_HOSTS.includes(url.hostname);
+
+  // Never intercept Google OAuth / Drive API or other external requests
   if (!isSameOrigin && !isFont) return;
 
+  // Network-first for same-origin app shell (HTML/CSS/JS/manifest) so updates arrive immediately while still working offline
+  if (isSameOrigin && !/\.(png|svg|ico)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          const shell = await caches.match('./index.html');
+          if (shell) return shell;
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
+    );
+    return;
+  }
+
+  // Cache-first for static icons & Google Fonts
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
@@ -38,7 +66,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => isSameOrigin ? caches.match('./index.html') : undefined);
+      }).catch(() => new Response('', { status: 504, statusText: 'Offline' }));
     })
   );
 });
