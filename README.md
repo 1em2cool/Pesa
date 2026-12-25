@@ -4,7 +4,7 @@ A calm, layered, offline-first personal finance tracker for Android and desktop 
 
 ## What's New in v7
 
-- **Monthly Income & Available Cash Flow:** Set a recurring monthly income (plus optional per-month bonuses/adjustments) to see your exact **Available balance** (`Income − Spent − Invested`) with a 3-segment stacked allocation bar in Month & Year views, plus true **Invest Rate % of Income** in Year in Review.
+- **Daily Income & Flexible Variable Monthly Income:** Log daily earnings, hustle cash, or weekly freelance payouts directly from the **Daily income** card (below Hourly pace) or the `(+)` sheet. Works with or without a recurring salary—plus optional per-month custom base overrides—so your **Available balance** (`Income − Spent − Invested`) adapts naturally month to month.
 - **Google Drive Backup & Session Auto-Backup (Option 1):** Direct client-side backup & restore of `pesa-backup.json` using Google Identity Services and the restricted `drive.file` scope (Pesa can only access its own backup file). Includes debounced auto-backup while your session is active, plus Android Web Share fallback.
 - **Privacy Mask Mode:** One-tap eye toggle in the header gently blurs monetary figures when checking balances in public.
 - **Records Search, Better Totals & Mobile Polish:** Instant search across notes/categories/amounts, separated `Spent` vs `Invested` summary header, paginated list for multi-year history, non-wrapping Month cap header, full Daily/Non-Daily/Invest Year trend filters, and metadata-line type tags.

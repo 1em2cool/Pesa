@@ -116,6 +116,24 @@
             <div class="hourly-chart" id="hourly-chart" aria-label="Hourly spending chart"></div>
             <div class="hour-labels"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
           </section>
+
+          <section class="panel" id="day-income-card" aria-label="Daily income">
+            <div class="block-head">
+              <h2 class="block-title">Daily income</h2>
+              <button type="button" class="log-income-btn" id="day-log-income-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Log income</span>
+              </button>
+            </div>
+            <div class="day-income-summary">
+              <div>
+                <div class="day-income-val sensitive" id="day-income-total">TSh 0</div>
+                <div class="day-income-sub" id="day-income-month-sub">Month income: TSh 0</div>
+              </div>
+              <button type="button" class="text-link" id="day-income-month-link">Month →</button>
+            </div>
+            <div id="day-income-list" class="list"></div>
+          </section>
         </div>
       </div>
 
@@ -293,6 +311,7 @@
           <option value="daily">Daily living</option>
           <option value="nondaily">Non-daily / Bills</option>
           <option value="invest">Investments</option>
+          <option value="income">Income</option>
         </select>
         <select class="control-input" id="history-cat-filter" aria-label="Filter by category">
           <option value="all">All categories</option>
@@ -422,6 +441,7 @@
       <button type="button" class="type-tab active" data-type="daily">Daily</button>
       <button type="button" class="type-tab" data-type="nondaily">Non-Daily</button>
       <button type="button" class="type-tab" data-type="invest">Invest</button>
+      <button type="button" class="type-tab" data-type="income">Income</button>
     </div>
     <p class="type-hint" id="add-type-hint">Counts toward your Daily Cap &amp; Monthly spending.</p>
 
@@ -544,7 +564,7 @@
   </form>
 </div>
 
-<!-- Monthly Income Sheet -->
+<!-- Variable Monthly Income Sheet -->
 <div class="overlay" id="income-overlay" role="dialog" aria-modal="true" aria-labelledby="income-sheet-title">
   <form class="sheet" id="income-form">
     <div class="sheet-head">
@@ -553,23 +573,37 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <label class="field-label" for="income-base-input" style="margin-top:2px">Recurring monthly income (0 to turn off)</label>
+
+    <div class="day-income-summary" style="margin-bottom:13px">
+      <div>
+        <div class="day-income-val sensitive" id="income-logged-val" style="font-size:17px">TSh 0</div>
+        <div class="day-income-sub" id="income-logged-desc">Logged daily / freelance income in Dec 2026</div>
+      </div>
+      <button type="button" class="log-income-btn" id="income-sheet-log-btn">+ Log</button>
+    </div>
+
+    <label class="field-label" for="income-base-input" style="margin-top:2px">Recurring monthly base (0 if daily / variable only)</label>
     <div class="amount-input-wrap">
       <span class="currency">TSh</span>
       <input class="amount-input" id="income-base-input" type="number" min="0" step="10000" inputmode="numeric" required>
     </div>
     <div class="cap-chips">
+      <button type="button" class="cap-chip" data-income-chip="0">0 · Var</button>
       <button type="button" class="cap-chip" data-income-chip="800000">800k</button>
       <button type="button" class="cap-chip" data-income-chip="1200000">1.2M</button>
       <button type="button" class="cap-chip" data-income-chip="1500000">1.5M</button>
-      <button type="button" class="cap-chip" data-income-chip="2500000">2.5M</button>
     </div>
-    <label class="field-label" for="income-extra-input" id="income-extra-label">Extra / adjustment for this month (optional)</label>
-    <input class="text-input" id="income-extra-input" type="number" step="5000" inputmode="numeric" placeholder="e.g. 250000 bonus or -100000">
+
+    <div class="field-row-head" style="margin-top:13px">
+      <label class="field-label" for="income-override-input" id="income-override-label">Custom base for this month only (optional)</label>
+      <button type="button" class="text-link" id="income-override-clear" style="display:none">Use default</button>
+    </div>
+    <input class="text-input" id="income-override-input" type="number" min="0" step="5000" inputmode="numeric" placeholder="Leave blank to use recurring base">
+
     <div class="safe-pace-box" style="margin-top:12px">
       <div class="safe-pace-text">
         <strong id="income-preview-val">Off (hidden)</strong>
-        <span>Total available income pool for this month</span>
+        <span id="income-preview-sub">Base + logged income for this month</span>
       </div>
     </div>
     <div class="sheet-actions">
@@ -693,6 +727,7 @@
       <button type="button" class="type-tab active" data-type="daily">Daily</button>
       <button type="button" class="type-tab" data-type="nondaily">Non-Daily</button>
       <button type="button" class="type-tab" data-type="invest">Invest</button>
+      <button type="button" class="type-tab" data-type="income">Income</button>
     </div>
     <div class="form-grid">
       <div>

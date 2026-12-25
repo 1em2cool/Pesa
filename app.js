@@ -7,8 +7,10 @@
   const DEFAULT_PRESETS = {
     daily: [500, 1000, 2000, 5000],
     nondaily: [10000, 20000, 35000, 50000],
-    invest: [50000, 100000, 120000, 150000]
+    invest: [50000, 100000, 120000, 150000],
+    income: [10000, 25000, 50000, 100000]
   };
+  const VALID_TYPES = ['daily', 'nondaily', 'invest', 'income'];
   const DEFAULT_DAY_CAP = 8000;
   const DEFAULT_MONTH_CAP = 280000;
   const DEFAULT_INVEST_TARGET = 450000;
@@ -33,9 +35,15 @@
     kikundi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 11h6"/></svg>',
     utt_liquid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 1 1-12 0c0-4.6 6-11 6-11z"/></svg>',
     btc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5V8z"/></svg>',
+    sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-4h14l2 4"/><path d="M4 9v10h16V9"/><path d="M9 14h6"/></svg>',
+    freelance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M8 6V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/><path d="M3 12h18"/></svg>',
+    salary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 10v4M17 10v4"/></svg>',
+    dividend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="M7 11l5-5 5 5"/><path d="M5 20h14"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M12 10v10M3 10h18V7H3v3z"/><path d="M12 7c-1.5-2.5-4-2.5-4-.5S10.5 7 12 7zm0 0c1.5-2.5 4-2.5 4-.5S13.5 7 12 7z"/></svg>',
     other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z"/><path d="M9 9h6M9 13h4"/></svg>',
     other_bill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z"/><path d="M9 9h6M9 13h4"/></svg>',
     other_asset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 14.5l2.5-2.5 2 2 3-3.5"/></svg>',
+    other_income: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>',
     plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
@@ -67,15 +75,24 @@
       { id: 'utt_liquid', name: 'UTT Liquid', short: 'Liquid' },
       { id: 'btc', name: 'Bitcoin (BTC)', short: 'BTC' },
       { id: 'other_asset', name: 'Other asset', short: 'Other asset' }
+    ],
+    income: [
+      { id: 'sales', name: 'Daily sales / hustle', short: 'Sales' },
+      { id: 'freelance', name: 'Freelance / gig', short: 'Freelance' },
+      { id: 'salary', name: 'Salary / wage', short: 'Salary' },
+      { id: 'dividend', name: 'Dividends / profit', short: 'Dividends' },
+      { id: 'gift', name: 'Gift / support', short: 'Gift' },
+      { id: 'other_income', name: 'Other income', short: 'Other' }
     ]
   };
 
-  const ALL_CATS = [...CAT_GROUPS.daily, ...CAT_GROUPS.nondaily, ...CAT_GROUPS.invest];
+  const ALL_CATS = [...CAT_GROUPS.daily, ...CAT_GROUPS.nondaily, ...CAT_GROUPS.invest, ...CAT_GROUPS.income];
 
   const TYPE_META = {
     daily: { label: 'Daily', hint: 'Counts toward your Daily Cap & Monthly spending.' },
     nondaily: { label: 'Non-Daily', hint: 'Excluded from Daily Cap so lump-sum bills never distort daily pace.' },
-    invest: { label: 'Invest', hint: 'Tracked separately as wealth built — feeds Monthly & Annual Invest Pace.' }
+    invest: { label: 'Invest', hint: 'Tracked separately as wealth built — feeds Monthly & Annual Invest Pace.' },
+    income: { label: 'Income', hint: 'Daily earnings or payouts — adds directly to this month’s available balance.' }
   };
 
   const $ = (s, root = document) => root.querySelector(s);
@@ -100,7 +117,8 @@
   const safeNumber = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : 0;
   const safeSignedInt = v => Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0;
   const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
-  const entryType = e => (e && ['daily', 'nondaily', 'invest'].includes(e.type)) ? e.type : 'daily';
+  const entryType = e => (e && VALID_TYPES.includes(e.type)) ? e.type : 'daily';
+  const isSpend = e => { const t = entryType(e); return t === 'daily' || t === 'nondaily'; };
   const entryDateStr = e => {
     const d = new Date(e.at);
     return Number.isNaN(d.getTime()) ? today() : localDate(d);
@@ -108,7 +126,8 @@
   const normalizeCategoryForType = (catId, type) => {
     if (type === 'nondaily' && catId === 'other') return 'other_bill';
     if (type === 'invest' && catId === 'other') return 'other_asset';
-    return catId || (type === 'nondaily' ? 'other_bill' : type === 'invest' ? 'other_asset' : 'other');
+    if (type === 'income' && catId === 'other') return 'other_income';
+    return catId || (type === 'nondaily' ? 'other_bill' : type === 'invest' ? 'other_asset' : type === 'income' ? 'other_income' : 'other');
   };
   const catLookup = (id, type = 'daily') => {
     const normId = normalizeCategoryForType(id, type);
@@ -222,12 +241,13 @@
       quickAmounts: [...DEFAULT_PRESETS.daily],
       nonDailyAmounts: [...DEFAULT_PRESETS.nondaily],
       investAmounts: [...DEFAULT_PRESETS.invest],
+      incomeAmounts: [...DEFAULT_PRESETS.income],
       dailyCap: DEFAULT_DAY_CAP,
       monthlyCap: DEFAULT_MONTH_CAP,
       monthlyCapIncludesNonDaily: false,
       monthlyInvestTarget: DEFAULT_INVEST_TARGET,
       monthlyIncome: 0,
-      monthlyIncomeExtras: {},
+      monthlyIncomeOverrides: {},
       theme: 'forest'
     };
   }
@@ -272,12 +292,21 @@
           }))
       : base.tallyItems;
 
-    const extras = {};
+    const baseMonthly = Number.isFinite(Number(parsed.monthlyIncome)) && Number(parsed.monthlyIncome) >= 0 ? Math.round(Number(parsed.monthlyIncome)) : 0;
+    const overrides = {};
+    if (parsed.monthlyIncomeOverrides && typeof parsed.monthlyIncomeOverrides === 'object' && !Array.isArray(parsed.monthlyIncomeOverrides)) {
+      Object.entries(parsed.monthlyIncomeOverrides).forEach(([k, v]) => {
+        if (/^\d{4}-\d{2}$/.test(k) && Number.isFinite(Number(v)) && Number(v) >= 0) {
+          overrides[k] = Math.round(Number(v));
+        }
+      });
+    }
+    // Backwards-compatible migration from v7.0 monthlyIncomeExtras
     if (parsed.monthlyIncomeExtras && typeof parsed.monthlyIncomeExtras === 'object' && !Array.isArray(parsed.monthlyIncomeExtras)) {
       Object.entries(parsed.monthlyIncomeExtras).forEach(([k, v]) => {
-        if (/^\d{4}-\d{2}$/.test(k)) {
-          const val = safeSignedInt(v);
-          if (val !== 0) extras[k] = val;
+        if (/^\d{4}-\d{2}$/.test(k) && !Object.prototype.hasOwnProperty.call(overrides, k)) {
+          const delta = safeSignedInt(v);
+          if (delta !== 0) overrides[k] = Math.max(0, baseMonthly + delta);
         }
       });
     }
@@ -289,12 +318,13 @@
       quickAmounts: Array.isArray(parsed.quickAmounts) ? parsed.quickAmounts.map(safeNumber).filter(Boolean) : [...DEFAULT_PRESETS.daily],
       nonDailyAmounts: Array.isArray(parsed.nonDailyAmounts) ? parsed.nonDailyAmounts.map(safeNumber).filter(Boolean) : [...DEFAULT_PRESETS.nondaily],
       investAmounts: Array.isArray(parsed.investAmounts) ? parsed.investAmounts.map(safeNumber).filter(Boolean) : [...DEFAULT_PRESETS.invest],
+      incomeAmounts: Array.isArray(parsed.incomeAmounts) ? parsed.incomeAmounts.map(safeNumber).filter(Boolean) : [...DEFAULT_PRESETS.income],
       dailyCap: Number.isFinite(Number(parsed.dailyCap)) && Number(parsed.dailyCap) >= 0 ? Math.round(Number(parsed.dailyCap)) : DEFAULT_DAY_CAP,
       monthlyCap: Number.isFinite(Number(parsed.monthlyCap)) && Number(parsed.monthlyCap) >= 0 ? Math.round(Number(parsed.monthlyCap)) : DEFAULT_MONTH_CAP,
       monthlyCapIncludesNonDaily: Boolean(parsed.monthlyCapIncludesNonDaily),
       monthlyInvestTarget: Number.isFinite(Number(parsed.monthlyInvestTarget)) && Number(parsed.monthlyInvestTarget) >= 0 ? Math.round(Number(parsed.monthlyInvestTarget)) : DEFAULT_INVEST_TARGET,
-      monthlyIncome: Number.isFinite(Number(parsed.monthlyIncome)) && Number(parsed.monthlyIncome) >= 0 ? Math.round(Number(parsed.monthlyIncome)) : 0,
-      monthlyIncomeExtras: extras,
+      monthlyIncome: baseMonthly,
+      monthlyIncomeOverrides: overrides,
       theme: ['forest', 'brave', 'terracotta'].includes(parsed.theme) ? parsed.theme : 'forest'
     };
   }
@@ -355,6 +385,7 @@
   function presetsKeyFor(type) {
     if (type === 'nondaily') return 'nonDailyAmounts';
     if (type === 'invest') return 'investAmounts';
+    if (type === 'income') return 'incomeAmounts';
     return 'quickAmounts';
   }
 
@@ -399,40 +430,52 @@
     toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4000);
   }
 
-  // Income helpers
-  function monthExtraIncome(y, m) {
-    return safeSignedInt(state.monthlyIncomeExtras[monthKey(y, m)] || 0);
+  // Flexible Income helpers (Recurring base / per-month override + logged daily/freelance income entries)
+  function hasMonthIncomeOverride(y, m) {
+    return Object.prototype.hasOwnProperty.call(state.monthlyIncomeOverrides, monthKey(y, m));
+  }
+  function monthBaseIncome(y, m) {
+    const mk = monthKey(y, m);
+    if (Object.prototype.hasOwnProperty.call(state.monthlyIncomeOverrides, mk)) {
+      return Math.max(0, safeSignedInt(state.monthlyIncomeOverrides[mk]));
+    }
+    return Math.max(0, state.monthlyIncome || 0);
+  }
+  function monthLoggedIncomeRows(y, m) {
+    return entriesForMonth(y, m).filter(e => entryType(e) === 'income');
+  }
+  function monthLoggedIncome(y, m) {
+    return sum(monthLoggedIncomeRows(y, m));
   }
   function effectiveMonthIncome(y, m) {
-    return Math.max(0, state.monthlyIncome + monthExtraIncome(y, m));
+    return monthBaseIncome(y, m) + monthLoggedIncome(y, m);
   }
   function annualIncomeSummary(y) {
     const nowP = parseDateParts(today());
     let total = 0;
+    let loggedTotal = 0;
+    let baseTotal = 0;
     let monthsCounted = 0;
     const isYTD = y === nowP.y;
 
     for (let m = 1; m <= 12; m++) {
-      const extra = monthExtraIncome(y, m);
-      if (y < nowP.y) {
-        const inc = Math.max(0, state.monthlyIncome + extra);
-        if (inc > 0) { total += inc; monthsCounted++; }
-      } else if (y === nowP.y) {
-        if (m <= nowP.m) {
-          const inc = Math.max(0, state.monthlyIncome + extra);
-          if (inc > 0) { total += inc; monthsCounted++; }
-        } else if (extra > 0) {
-          total += extra;
-          monthsCounted++;
-        }
-      } else {
-        if (extra > 0) {
-          total += extra;
-          monthsCounted++;
-        }
+      const logged = monthLoggedIncome(y, m);
+      const hasOv = hasMonthIncomeOverride(y, m);
+      let base = 0;
+      if (y < nowP.y || (y === nowP.y && m <= nowP.m)) {
+        base = monthBaseIncome(y, m);
+      } else if (hasOv) {
+        base = monthBaseIncome(y, m);
+      }
+      const inc = base + logged;
+      if (inc > 0) {
+        total += inc;
+        baseTotal += base;
+        loggedTotal += logged;
+        monthsCounted++;
       }
     }
-    return { total, monthsCounted, isYTD };
+    return { total, baseTotal, loggedTotal, monthsCounted, isYTD };
   }
 
   // Queries by scope
@@ -458,7 +501,7 @@
   function addEntry({ amount, type = 'daily', categoryId, note = '', tallyItemId = null, dateStr = null }) {
     const value = safeNumber(amount);
     if (!value) return null;
-    const t = ['daily', 'nondaily', 'invest'].includes(type) ? type : 'daily';
+    const t = VALID_TYPES.includes(type) ? type : 'daily';
     const targetDate = dateStr || activeDate || today();
     const entry = {
       id: makeId(),
@@ -474,7 +517,7 @@
     buzz();
     render();
     const c = catLookup(entry.category, entry.type);
-    const prefix = entry.type === 'invest' ? '+' : '';
+    const prefix = (entry.type === 'invest' || entry.type === 'income') ? '+' : '';
     showToast(`${prefix}${money(value)} · ${c.short}`, 'UNDO', () => removeEntryById(entry.id, true));
     return entry;
   }
@@ -573,23 +616,37 @@
     $('#fab-remove').classList.toggle('empty-state', !scopeRows.length);
   }
 
-  function makeEntryRow(e, withDelete = false, showDate = false) {
+  function makeEntryRow(e, withDelete = false, showDate = false, omitTag = false) {
     const t = entryType(e);
     const c = catLookup(e.category, t);
     const row = document.createElement('div');
     row.className = withDelete ? 'record-entry' : 'entry';
     const title = e.note || c.name;
     const isTally = !!e.tallyItemId;
-    const tagHTML = t === 'nondaily'
-      ? '<span class="type-tag nondaily">Non-daily</span>'
-      : t === 'invest'
-        ? '<span class="type-tag invest">Invest</span>'
-        : '';
+    const tagHTML = omitTag
+      ? ''
+      : t === 'nondaily'
+        ? '<span class="type-tag nondaily">Non-daily</span>'
+        : t === 'invest'
+          ? '<span class="type-tag invest">Invest</span>'
+          : t === 'income'
+            ? '<span class="type-tag income">Income</span>'
+            : '';
     const timePart = showDate ? `${fmtDateShort(entryDateStr(e))} · ${fmtTime(e.at)}` : fmtTime(e.at);
     const catHint = e.note ? ` · ${escapeHTML(c.short)}` : '';
-    const amtPrefix = t === 'invest' ? '+' : '−';
-    const amtClass = t === 'invest' ? 'entry-amount invest-amt sensitive' : 'entry-amount sensitive';
-    const iconCls = t === 'nondaily' ? 'entry-icon type-nondaily' : t === 'invest' ? 'entry-icon type-invest' : 'entry-icon';
+    const amtPrefix = (t === 'invest' || t === 'income') ? '+' : '−';
+    const amtClass = t === 'invest'
+      ? 'entry-amount invest-amt sensitive'
+      : t === 'income'
+        ? 'entry-amount income-amt sensitive'
+        : 'entry-amount sensitive';
+    const iconCls = t === 'nondaily'
+      ? 'entry-icon type-nondaily'
+      : t === 'invest'
+        ? 'entry-icon type-invest'
+        : t === 'income'
+          ? 'entry-icon type-income'
+          : 'entry-icon';
 
     // Put type badge in metadata line on Records so long titles never truncate early on 360-390px screens
     const titleLine = withDelete
@@ -642,15 +699,18 @@
 
   // ==================== DAY VIEW ====================
   function renderDayView() {
+    const { y, m } = parseDateParts(activeDate);
     const allRows = entriesForDay(activeDate);
     const dailyRows = allRows.filter(e => entryType(e) === 'daily');
     const nonDailyRows = allRows.filter(e => entryType(e) === 'nondaily');
     const investRows = allRows.filter(e => entryType(e) === 'invest');
+    const incomeRows = allRows.filter(e => entryType(e) === 'income');
     const dailyTotal = sum(dailyRows);
+    const dayIncomeTotal = sum(incomeRows);
 
     $('#hero-date-caption').textContent = activeDate === today() ? 'today' : fmtDateShort(activeDate);
     $('#day-total').textContent = fmtNum(dailyTotal);
-    const extraCount = nonDailyRows.length + investRows.length;
+    const extraCount = nonDailyRows.length + investRows.length + incomeRows.length;
     $('#day-entries-pill').textContent = `${dailyRows.length} ${dailyRows.length === 1 ? 'entry' : 'entries'}${extraCount ? ` · +${extraCount}` : ''}`;
 
     const dailyByCat = CAT_GROUPS.daily
@@ -671,16 +731,17 @@
     const recent = $('#recent-list');
     recent.innerHTML = '';
     if (!allRows.length) {
-      recent.innerHTML = '<div class="empty" style="padding:13px 4px">Tap <strong>+</strong> below to log an expense or investment.</div>';
+      recent.innerHTML = '<div class="empty" style="padding:13px 4px">Tap <strong>+</strong> below to log an expense, investment, or income.</div>';
     } else {
       allRows.slice(0, 3).forEach(e => recent.appendChild(makeEntryRow(e, false)));
     }
 
     const extrasStrip = $('#day-extras-strip');
-    if (nonDailyRows.length || investRows.length) {
+    if (nonDailyRows.length || investRows.length || incomeRows.length) {
       const parts = [];
       if (nonDailyRows.length) parts.push(`<span>Non-daily: <strong class="sensitive">${money(sum(nonDailyRows))}</strong></span>`);
       if (investRows.length) parts.push(`<span style="color:var(--invest)">Invested: <strong class="sensitive" style="color:var(--invest)">${money(sum(investRows))}</strong></span>`);
+      if (incomeRows.length) parts.push(`<span style="color:var(--income)">Income: <strong class="sensitive" style="color:var(--income)">+${money(dayIncomeTotal)}</strong></span>`);
       extrasStrip.innerHTML = parts.join('');
       extrasStrip.style.display = 'flex';
     } else {
@@ -717,16 +778,37 @@
       bar.appendChild(inner);
       chartEl.appendChild(bar);
     });
+
+    // Daily Income Card (right below Hourly pace — directly feeds variable monthly income)
+    const mBase = monthBaseIncome(y, m);
+    const mLogged = monthLoggedIncome(y, m);
+    const mTotalInc = mBase + mLogged;
+    $('#day-income-total').textContent = dayIncomeTotal > 0 ? `+${money(dayIncomeTotal)}` : money(0);
+    const monthSubEl = $('#day-income-month-sub');
+    if (mTotalInc > 0) {
+      const tag = mBase === 0 ? ' (variable)' : mLogged > 0 ? ` · ${fmtShort(mLogged)} logged` : '';
+      monthSubEl.innerHTML = `${MONTH_SHORT[m - 1]} income: <span class="sensitive">${moneyCompact(mTotalInc)}</span>${tag}`;
+    } else {
+      monthSubEl.textContent = `${MONTH_SHORT[m - 1]} income: TSh 0 · feeds monthly balance`;
+    }
+
+    const incList = $('#day-income-list');
+    incList.innerHTML = '';
+    if (!incomeRows.length) {
+      incList.innerHTML = '<div class="empty" style="padding:10px 4px 2px">Log daily earnings, freelance payouts, or hustle cash to update your variable monthly available balance.</div>';
+    } else {
+      incomeRows.forEach(e => incList.appendChild(makeEntryRow(e, false, false, true)));
+    }
   }
 
   // ==================== CASH FLOW RENDERER (SHARED FOR MONTH & YEAR) ====================
-  function renderCashFlowCard(containerEl, { income, spent, invested, periodLabel, extraNote = '' }) {
+  function renderCashFlowCard(containerEl, { income, spent, invested, periodLabel, extraNote = '', sourceNote = '' }) {
     if (!income || income <= 0) {
       containerEl.innerHTML = `
         <div class="income-cta">
           <div>
-            <strong>Monthly income &amp; available cash</strong>
-            Set your monthly income to see how much remains after spending &amp; investing.
+            <strong>Variable income &amp; available cash</strong>
+            Set a monthly base or log daily/weekly income to see what remains after spending &amp; investing.
           </div>
           <span class="income-cta-chip">Set income</span>
         </div>`;
@@ -756,6 +838,10 @@
       barHTML = `<div class="alloc-seg spent" style="width:${sW}%"></div><div class="alloc-seg invest" style="width:${iW}%"></div>`;
     }
 
+    const sourceHTML = sourceNote
+      ? `<div class="cashflow-source-note">${sourceNote}</div>`
+      : '';
+
     containerEl.innerHTML = `
       <div class="block-head" style="margin-bottom:8px">
         <h2 class="block-title">${escapeHTML(periodLabel)} ${ICONS.edit}</h2>
@@ -783,6 +869,7 @@
           <div class="cf-pill-p">${isNeg ? `−${Math.abs(availPct)}%` : `${availPct}%`}</div>
         </div>
       </div>
+      ${sourceHTML}
     `;
   }
 
@@ -792,15 +879,17 @@
     const rows = entriesForMonth(y, m);
     const dailyRows = rows.filter(e => entryType(e) === 'daily');
     const nonDailyRows = rows.filter(e => entryType(e) === 'nondaily');
-    const spendRows = rows.filter(e => entryType(e) !== 'invest');
+    const spendRows = rows.filter(isSpend);
     const investRows = rows.filter(e => entryType(e) === 'invest');
+    const incomeRows = rows.filter(e => entryType(e) === 'income');
 
     const dailyTotal = sum(dailyRows);
     const nonDailyTotal = sum(nonDailyRows);
     const spendTotal = dailyTotal + nonDailyTotal;
     const investTotal = sum(investRows);
-    const monthIncome = effectiveMonthIncome(y, m);
-    const extraInc = monthExtraIncome(y, m);
+    const baseIncome = monthBaseIncome(y, m);
+    const loggedIncome = sum(incomeRows);
+    const monthIncome = baseIncome + loggedIncome;
 
     $('#month-hero-caption').textContent = `${MONTH_SHORT[m - 1]} ${y}`;
     $('#month-total').textContent = fmtNum(spendTotal);
@@ -846,13 +935,22 @@
       compactCap: true
     });
 
-    // Monthly Cash Flow / Available Panel
+    // Monthly Cash Flow / Available Panel (shows variable income composition clearly)
+    let sourceNote = '';
+    if (loggedIncome > 0 && baseIncome > 0) {
+      sourceNote = `<span>Base <span class="sensitive">${fmtShort(baseIncome)}</span> + <strong class="sensitive">${fmtShort(loggedIncome)}</strong> logged (${incomeRows.length})</span><span>Adjust</span>`;
+    } else if (loggedIncome > 0) {
+      sourceNote = `<span>Variable · <strong class="sensitive">${moneyCompact(loggedIncome)}</strong> (${incomeRows.length} ${incomeRows.length === 1 ? 'payout' : 'payouts'})</span><span>Adjust</span>`;
+    } else if (hasMonthIncomeOverride(y, m)) {
+      sourceNote = `<span>Custom base for ${MONTH_SHORT[m - 1]} ${y}</span><span>Adjust</span>`;
+    }
+
     renderCashFlowCard($('#month-cashflow-card'), {
       income: monthIncome,
       spent: spendTotal,
       invested: investTotal,
       periodLabel: 'Available',
-      extraNote: extraInc !== 0 ? `(${extraInc > 0 ? '+' : '−'}${fmtShort(Math.abs(extraInc))})` : ''
+      sourceNote
     });
 
     // Investment Pace Card
@@ -919,10 +1017,11 @@
   // ==================== YEAR VIEW (YEAR IN REVIEW) ====================
   function computeYearStats(y) {
     const rows = entriesForYear(y);
-    const spendRows = rows.filter(e => entryType(e) !== 'invest');
+    const spendRows = rows.filter(isSpend);
     const dailyRows = rows.filter(e => entryType(e) === 'daily');
     const nonDailyRows = rows.filter(e => entryType(e) === 'nondaily');
     const investRows = rows.filter(e => entryType(e) === 'invest');
+    const incomeRows = rows.filter(e => entryType(e) === 'income');
 
     const spendTotal = sum(spendRows);
     const dailyTotal = sum(dailyRows);
@@ -968,9 +1067,10 @@
     const peak = activeMonths.length ? activeMonths.reduce((a, b) => a.v >= b.v ? a : b) : null;
 
     return {
-      y, rows, spendRows, dailyRows, nonDailyRows, investRows,
+      y, rows, spendRows, dailyRows, nonDailyRows, investRows, incomeRows,
       spendTotal, dailyTotal, nonDailyTotal, investTotal,
-      annualIncome, isIncomeYTD: incInfo.isYTD, retained, investRate,
+      annualIncome, baseIncomeTotal: incInfo.baseTotal, loggedIncomeTotal: incInfo.loggedTotal,
+      isIncomeYTD: incInfo.isYTD, retained, investRate,
       loggedDays, underCapDays, topCat, leanest, peak
     };
   }
@@ -993,14 +1093,16 @@
       yearSub.style.display = 'none';
     }
 
-    // Filter matching for Jan-Dec Trend (supports Daily, Non-Daily, and Invest categories)
+    // Filter matching for Jan-Dec Trend (supports Daily, Non-Daily, Invest, and Income categories)
     const isInvestFilter = yearFilter === 'invest_only' || yearFilter.startsWith('cat:invest:');
+    const isIncomeFilter = yearFilter === 'income_only' || yearFilter.startsWith('cat:income:');
     const filtered = st.rows.filter(e => {
       const t = entryType(e);
-      if (yearFilter === 'all_spend') return t !== 'invest';
+      if (yearFilter === 'all_spend') return isSpend(e);
       if (yearFilter === 'daily_only') return t === 'daily';
       if (yearFilter === 'nondaily_only') return t === 'nondaily';
       if (yearFilter === 'invest_only') return t === 'invest';
+      if (yearFilter === 'income_only') return t === 'income';
       if (yearFilter.startsWith('cat:')) {
         const [, fType, cid] = yearFilter.split(':');
         return t === fType && normalizeCategoryForType(e.category, t) === cid;
@@ -1025,6 +1127,7 @@
       col.className = 'month-col'
         + (v === 0 ? ' zero' : '')
         + (isInvestFilter ? ' invest-mode' : '')
+        + (isIncomeFilter ? ' income-mode' : '')
         + (isCurrent ? ' current-m' : '');
       col.title = `${MONTH_SHORT[idx]} ${y} — ${money(v)}`;
       const hPx = v ? Math.max(10, Math.round((v / maxM) * 76)) : 5;
@@ -1053,11 +1156,18 @@
     $('#year-pace-sub').innerHTML = `<span class="sensitive">${money(st.investTotal)}</span> invested in ${y}`;
 
     // Annual Cash Flow Panel
+    let yearSourceNote = '';
+    if (st.loggedIncomeTotal > 0 && st.baseIncomeTotal > 0) {
+      yearSourceNote = `<span>Base <span class="sensitive">${fmtShort(st.baseIncomeTotal)}</span> + <strong class="sensitive">${fmtShort(st.loggedIncomeTotal)}</strong> logged</span><span>Adjust</span>`;
+    } else if (st.loggedIncomeTotal > 0) {
+      yearSourceNote = `<span>Variable · <strong class="sensitive">${moneyCompact(st.loggedIncomeTotal)}</strong> (${st.incomeRows.length} entries)</span><span>Adjust</span>`;
+    }
     renderCashFlowCard($('#year-cashflow-card'), {
       income: st.annualIncome,
       spent: st.spendTotal,
       invested: st.investTotal,
-      periodLabel: st.isIncomeYTD ? `${y} cash flow (YTD)` : `${y} cash flow`
+      periodLabel: st.isIncomeYTD ? 'Available (YTD)' : 'Available',
+      sourceNote: yearSourceNote
     });
 
     // Year in Review Highlights Grid
@@ -1184,12 +1294,19 @@
         : `Year ${y}`;
     $('#history-period-title').textContent = periodTitle;
 
-    // Separate Spent vs Invested in header summary so outflows & investments are never silently summed together
-    const spentTotal = sum(rows.filter(e => entryType(e) !== 'invest'));
+    // Separate Spent, Invested, and Income in header summary so inflows & outflows are never mixed
+    const spentTotal = sum(rows.filter(isSpend));
     const investTotal = sum(rows.filter(e => entryType(e) === 'invest'));
+    const incomeTotal = sum(rows.filter(e => entryType(e) === 'income'));
     const countEl = $('#history-count');
-    if (spentTotal > 0 && investTotal > 0) {
-      countEl.innerHTML = `${rows.length} · <span class="sensitive">Spent ${fmtShort(spentTotal)}</span> · <span class="sensitive" style="color:var(--invest)">Inv ${fmtShort(investTotal)}</span>`;
+    const summaryParts = [];
+    if (spentTotal > 0) summaryParts.push(`<span class="sensitive">Spent ${fmtShort(spentTotal)}</span>`);
+    if (investTotal > 0) summaryParts.push(`<span class="sensitive" style="color:var(--invest)">Inv ${fmtShort(investTotal)}</span>`);
+    if (incomeTotal > 0) summaryParts.push(`<span class="sensitive" style="color:var(--income)">+${fmtShort(incomeTotal)}</span>`);
+    if (summaryParts.length > 1) {
+      countEl.innerHTML = `${rows.length} · ${summaryParts.join(' · ')}`;
+    } else if (incomeTotal > 0) {
+      countEl.innerHTML = `${rows.length} · <span class="sensitive" style="color:var(--income)">+${money(incomeTotal)}</span>`;
     } else if (investTotal > 0) {
       countEl.innerHTML = `${rows.length} · <span class="sensitive" style="color:var(--invest)">+${money(investTotal)}</span>`;
     } else {
@@ -1390,22 +1507,28 @@
   }
 
   function setAddType(t) {
-    addType = ['daily', 'nondaily', 'invest'].includes(t) ? t : 'daily';
+    addType = VALID_TYPES.includes(t) ? t : 'daily';
     const group = CAT_GROUPS[addType];
     if (!group.some(c => c.id === addCategory)) addCategory = group[0].id;
     $$('#add-type-switch .type-tab').forEach(b => b.classList.toggle('active', b.dataset.type === addType));
     $('#add-type-hint').textContent = TYPE_META[addType].hint;
-    $('#save-entry-btn').textContent = addType === 'invest' ? 'Save investment' : addType === 'nondaily' ? 'Save non-daily' : 'Save expense';
+    $('#save-entry-btn').textContent = addType === 'invest'
+      ? 'Save investment'
+      : addType === 'nondaily'
+        ? 'Save non-daily'
+        : addType === 'income'
+          ? 'Save income'
+          : 'Save expense';
     renderAddCategories();
     renderAddPresets();
   }
 
-  function openAddSheet() {
+  function openAddSheet(initialType = null) {
     editingPresets = false;
     $('#expense-amount').value = '';
     $('#expense-note').value = '';
     $('#expense-date').value = activeDate || today();
-    setAddType(addType);
+    setAddType(initialType || addType);
     openOverlay('#add-overlay');
   }
 
@@ -1445,7 +1568,13 @@
       const c = catLookup(e.category, t);
       const row = document.createElement('div');
       row.className = 'entry';
-      const iconCls = t === 'nondaily' ? 'entry-icon type-nondaily' : t === 'invest' ? 'entry-icon type-invest' : 'entry-icon';
+      const iconCls = t === 'nondaily'
+        ? 'entry-icon type-nondaily'
+        : t === 'invest'
+          ? 'entry-icon type-invest'
+          : t === 'income'
+            ? 'entry-icon type-income'
+            : 'entry-icon';
       row.innerHTML = `<div class="${iconCls}">${catIcon(c.id)}</div><div class="entry-main"><div class="entry-title">${escapeHTML(e.note || c.name)}</div><div class="entry-meta">${fmtDateShort(entryDateStr(e))} · ${fmtTime(e.at)} · <span class="sensitive">${money(e.amount)}</span></div></div><button type="button" class="remove-pill">Remove</button>`;
       row.querySelector('.remove-pill').addEventListener('click', () => {
         removeEntryById(e.id);
@@ -1475,10 +1604,10 @@
     if (state.monthlyCap > 0 && !isPastMonth) {
       const totalDays = daysInMonth(y, m);
       const mRows = entriesForMonth(y, m);
-      // Include prior days' spend AND today's non-daily bills (if counted in monthly cap)
+      // Include prior days' spend AND today's non-daily bills (if counted in monthly cap); exclude invest & income
       const spentSoFar = sum(mRows.filter(e => {
         const t = entryType(e);
-        if (t === 'invest') return false;
+        if (t === 'invest' || t === 'income') return false;
         if (t === 'nondaily') {
           return state.monthlyCapIncludesNonDaily && entryDateStr(e) <= activeDate;
         }
@@ -1526,22 +1655,37 @@
 
   function updateIncomePreview() {
     const { y, m } = parseDateParts(activeDate);
-    const base = Math.max(0, safeSignedInt($('#income-base-input').value));
-    const extra = safeSignedInt($('#income-extra-input').value);
-    const total = Math.max(0, base + extra);
-    $('#income-preview-val').textContent = total > 0 ? money(total) : 'Off (hidden)';
-    $('#income-extra-label').textContent = `Extra / adjustment for ${MONTH_SHORT[m - 1]} ${y} (optional)`;
-    syncChipActive('[data-income-chip]', 'incomeChip', base);
+    const mName = `${MONTH_SHORT[m - 1]} ${y}`;
+    const loggedRows = monthLoggedIncomeRows(y, m);
+    const logged = sum(loggedRows);
+    const baseInput = Math.max(0, safeSignedInt($('#income-base-input').value));
+    const overrideStr = $('#income-override-input').value.trim();
+    const hasOv = overrideStr !== '';
+    const effectiveBase = hasOv ? Math.max(0, safeSignedInt(overrideStr)) : baseInput;
+    const total = effectiveBase + logged;
+
+    $('#income-logged-val').textContent = logged > 0 ? `+${money(logged)}` : money(0);
+    $('#income-logged-desc').textContent = loggedRows.length
+      ? `${loggedRows.length} logged ${loggedRows.length === 1 ? 'entry' : 'entries'} in ${mName}`
+      : `Logged daily / freelance income in ${mName}`;
+    $('#income-override-label').textContent = `Custom base for ${mName} only (optional)`;
+    $('#income-override-clear').style.display = hasOv ? 'inline' : 'none';
+    $('#income-preview-val').textContent = total > 0 ? money(total) : 'Off (no income yet)';
+    $('#income-preview-sub').textContent = total > 0
+      ? `Base ${moneyCompact(effectiveBase)} + ${moneyCompact(logged)} logged in ${mName}`
+      : `Set a base or log daily income in ${mName}`;
+    syncChipActive('[data-income-chip]', 'incomeChip', baseInput);
   }
 
   function openIncomeSheet() {
     const { y, m } = parseDateParts(activeDate);
+    const mk = monthKey(y, m);
     $('#income-base-input').value = state.monthlyIncome || 0;
-    const ex = monthExtraIncome(y, m);
-    $('#income-extra-input').value = ex !== 0 ? ex : '';
+    $('#income-override-input').value = Object.prototype.hasOwnProperty.call(state.monthlyIncomeOverrides, mk)
+      ? state.monthlyIncomeOverrides[mk]
+      : '';
     updateIncomePreview();
     openOverlay('#income-overlay');
-    setTimeout(() => $('#income-base-input').focus(), 80);
   }
 
   function openDriveSheet() {
@@ -1568,7 +1712,7 @@
   }
 
   function setEditType(t) {
-    editType = ['daily', 'nondaily', 'invest'].includes(t) ? t : 'daily';
+    editType = VALID_TYPES.includes(t) ? t : 'daily';
     editCategory = normalizeCategoryForType(editCategory, editType);
     const group = CAT_GROUPS[editType];
     if (!group.some(c => c.id === editCategory)) editCategory = group[0].id;
@@ -1659,8 +1803,15 @@
     render();
   });
 
-  $('#fab-add').addEventListener('click', openAddSheet);
+  $('#fab-add').addEventListener('click', () => openAddSheet());
   $('#fab-remove').addEventListener('click', () => { renderRemoveSheet(); openOverlay('#remove-overlay'); });
+  $('#day-log-income-btn').addEventListener('click', () => openAddSheet('income'));
+  $('#day-income-month-link').addEventListener('click', () => {
+    activeScope = 'month';
+    saveSession();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   $('#see-history').addEventListener('click', () => showScreen('history'));
   $('#month-see-records').addEventListener('click', () => showScreen('history'));
   $('#open-recap-btn').addEventListener('click', openRecapModal);
@@ -1764,21 +1915,32 @@
     updateIncomePreview();
   }));
   $('#income-base-input').addEventListener('input', updateIncomePreview);
-  $('#income-extra-input').addEventListener('input', updateIncomePreview);
+  $('#income-override-input').addEventListener('input', updateIncomePreview);
+  $('#income-override-clear').addEventListener('click', () => {
+    $('#income-override-input').value = '';
+    updateIncomePreview();
+  });
+  $('#income-sheet-log-btn').addEventListener('click', () => {
+    closeOverlay('#income-overlay');
+    openAddSheet('income');
+  });
   $('#income-form').addEventListener('submit', e => {
     e.preventDefault();
     const { y, m } = parseDateParts(activeDate);
     const baseRaw = Number($('#income-base-input').value);
     state.monthlyIncome = Number.isFinite(baseRaw) && baseRaw >= 0 ? Math.round(baseRaw) : 0;
-    const extraRaw = safeSignedInt($('#income-extra-input').value);
     const mk = monthKey(y, m);
-    if (extraRaw !== 0) state.monthlyIncomeExtras[mk] = extraRaw;
-    else delete state.monthlyIncomeExtras[mk];
+    const ovStr = $('#income-override-input').value.trim();
+    if (ovStr !== '' && Number.isFinite(Number(ovStr)) && Number(ovStr) >= 0) {
+      state.monthlyIncomeOverrides[mk] = Math.round(Number(ovStr));
+    } else {
+      delete state.monthlyIncomeOverrides[mk];
+    }
     saveState();
     render();
     closeOverlay('#income-overlay');
     const eff = effectiveMonthIncome(y, m);
-    showToast(eff > 0 ? `Monthly income: ${money(eff)}` : 'Monthly income off');
+    showToast(eff > 0 ? `${MONTH_SHORT[m - 1]} income: ${money(eff)}` : 'Variable income mode');
   });
 
   // Theme Switcher
@@ -1880,13 +2042,14 @@
     renderHistory();
   });
 
-  // Year trend filter options (grouped by Overview, Daily, Non-Daily, Investments)
+  // Year trend filter options (grouped by Overview, Daily, Non-Daily, Investments, Income)
   $('#year-trend-filter').innerHTML = `
     <optgroup label="Overview">
       <option value="all_spend">All spend</option>
       <option value="daily_only">Daily only</option>
       <option value="nondaily_only">Non-Daily</option>
       <option value="invest_only">Invested</option>
+      <option value="income_only">Income (logged)</option>
     </optgroup>
     <optgroup label="Daily">
       ${CAT_GROUPS.daily.map(c => `<option value="cat:daily:${c.id}">${escapeHTML(c.name)}</option>`).join('')}
@@ -1896,6 +2059,9 @@
     </optgroup>
     <optgroup label="Investments">
       ${CAT_GROUPS.invest.map(c => `<option value="cat:invest:${c.id}">${escapeHTML(c.name)}</option>`).join('')}
+    </optgroup>
+    <optgroup label="Income">
+      ${CAT_GROUPS.income.map(c => `<option value="cat:income:${c.id}">${escapeHTML(c.name)}</option>`).join('')}
     </optgroup>
   `;
   $('#year-trend-filter').addEventListener('change', e => {
