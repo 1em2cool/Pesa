@@ -262,6 +262,22 @@
         <div class="stats-section">
           <section class="panel clickable" id="year-cashflow-card" role="button" tabindex="0" aria-label="Annual cash flow"></section>
 
+          <section class="panel" id="year-invest-chart-card" aria-label="Investment growth over time">
+            <div class="block-head" style="margin-bottom:10px">
+              <h2 class="block-title">Invest growth</h2>
+              <div class="mini-toggle" id="year-invest-mode-toggle" role="tablist" aria-label="Investment chart mode">
+                <button type="button" class="mini-toggle-btn active" data-inv-chart="cumulative" role="tab" aria-selected="true">Cumulative</button>
+                <button type="button" class="mini-toggle-btn" data-inv-chart="monthly" role="tab" aria-selected="false">Monthly</button>
+              </div>
+            </div>
+            <div class="invest-readout" id="year-invest-readout">
+              <div class="invest-readout-val sensitive" id="year-invest-readout-val">TSh 0</div>
+              <div class="invest-readout-sub" id="year-invest-readout-sub">Jan – Dec</div>
+            </div>
+            <div class="invest-svg-wrap" id="year-invest-svg-wrap"></div>
+            <div class="invest-month-axis" id="year-invest-month-axis"></div>
+          </section>
+
           <section class="panel">
             <div class="block-head">
               <h2 class="block-title">Year in review</h2>

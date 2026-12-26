@@ -56,7 +56,7 @@
       { id: 'food', name: 'Food & drink', short: 'Food' },
       { id: 'transport', name: 'Transport', short: 'Transport' },
       { id: 'data', name: 'Airtime & data', short: 'Airtime' },
-      { id: 'voucher', name: 'Voucher / help', short: 'Voucher' },
+      { id: 'voucher', name: 'Voucher', short: 'Voucher' },
       { id: 'home', name: 'Home', short: 'Home' },
       { id: 'other', name: 'Other', short: 'Other' }
     ],
@@ -221,6 +221,8 @@
   let tallyEditingId = null;
   let editingPresets = false;
   let yearFilter = 'all_spend';
+  let yearInvestMode = 'cumulative';
+  let yearInvestSelectedMonth = null;
   let computedSafePace = 0;
   let recordsLimit = RECORDS_PAGE_SIZE;
   let historySearch = '';
@@ -1170,6 +1172,9 @@
       sourceNote: yearSourceNote
     });
 
+    // Yearly Smoothed Investment Growth Line Chart
+    renderYearInvestChart(y, st.investRows);
+
     // Year in Review Highlights Grid
     const investSub = st.annualIncome > 0
       ? `<span class="sensitive">${fmtShort(st.investTotal)}</span> of <span class="sensitive">${fmtShort(st.annualIncome)}</span> income`
@@ -1202,6 +1207,211 @@
     const annualCombined = [...st.spendRows, ...st.investRows];
     renderCategoryBars($('#year-cat-breakdown'), annualCombined, { emptyText: `No entries logged in ${y} yet.` });
     $('#year-breakdown-meta').textContent = `${st.rows.length} entries`;
+  }
+
+  // Monotone cubic Hermite spline (Fritsch-Carlson) for smooth curves without overshoot below 0
+  function smoothMonotonePath(pts) {
+    const n = pts.length;
+    if (!n) return '';
+    if (n === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    if (n === 2) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
+
+    const dx = [];
+    const d = [];
+    for (let i = 0; i < n - 1; i++) {
+      const h = pts[i + 1].x - pts[i].x || 1;
+      dx.push(h);
+      d.push((pts[i + 1].y - pts[i].y) / h);
+    }
+
+    const m = Array(n).fill(0);
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) {
+      if (d[i - 1] * d[i] <= 0) m[i] = 0;
+      else m[i] = (d[i - 1] + d[i]) / 2;
+    }
+
+    for (let i = 0; i < n - 1; i++) {
+      if (Math.abs(d[i]) < 1e-9) {
+        m[i] = 0;
+        m[i + 1] = 0;
+      } else {
+        const a = m[i] / d[i];
+        const b = m[i + 1] / d[i];
+        const s = a * a + b * b;
+        if (s > 9) {
+          const tau = 3 / Math.sqrt(s);
+          m[i] = tau * a * d[i];
+          m[i + 1] = tau * b * d[i];
+        }
+      }
+    }
+
+    let path = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i];
+      const cp1x = pts[i].x + h / 3;
+      const cp1y = pts[i].y + (m[i] * h) / 3;
+      const cp2x = pts[i + 1].x - h / 3;
+      const cp2y = pts[i + 1].y - (m[i + 1] * h) / 3;
+      path += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+    }
+    return path;
+  }
+
+  function renderYearInvestChart(y, investRows) {
+    const svgWrap = $('#year-invest-svg-wrap');
+    const axisEl = $('#year-invest-month-axis');
+    const readoutVal = $('#year-invest-readout-val');
+    const readoutSub = $('#year-invest-readout-sub');
+    if (!svgWrap || !axisEl) return;
+
+    $$('[data-inv-chart]').forEach(b => {
+      const active = b.dataset.invChart === yearInvestMode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    const monthly = Array(12).fill(0);
+    investRows.forEach(e => {
+      const mm = parseDateParts(entryDateStr(e)).m;
+      if (mm >= 1 && mm <= 12) monthly[mm - 1] += safeNumber(e.amount);
+    });
+    const cumulative = [];
+    let running = 0;
+    for (let i = 0; i < 12; i++) {
+      running += monthly[i];
+      cumulative.push(running);
+    }
+
+    const totalInvested = running;
+    if (totalInvested <= 0) {
+      readoutVal.textContent = money(0);
+      readoutSub.textContent = `${y} · No investments yet`;
+      svgWrap.innerHTML = `<div class="empty" style="padding:18px 8px">Log investments to see your smoothed ${y} wealth curve here.</div>`;
+      axisEl.innerHTML = '';
+      return;
+    }
+
+    const nowP = parseDateParts(today());
+    let lastInvestIdx = -1;
+    for (let i = 11; i >= 0; i--) {
+      if (monthly[i] > 0) { lastInvestIdx = i; break; }
+    }
+    const endIdx = y === nowP.y
+      ? Math.max(nowP.m - 1, lastInvestIdx)
+      : y > nowP.y
+        ? Math.max(0, lastInvestIdx)
+        : 11;
+
+    const isCum = yearInvestMode === 'cumulative';
+    const series = isCum ? cumulative : monthly;
+    const activeIdx = (yearInvestSelectedMonth !== null && yearInvestSelectedMonth <= endIdx)
+      ? yearInvestSelectedMonth
+      : endIdx;
+
+    // Update top readout for selected/active month
+    if (isCum) {
+      readoutVal.textContent = money(cumulative[activeIdx]);
+      const deltaTxt = monthly[activeIdx] > 0 ? `+${fmtShort(monthly[activeIdx])} in ${MONTH_SHORT[activeIdx]}` : `No deposit in ${MONTH_SHORT[activeIdx]}`;
+      readoutSub.textContent = `${MONTH_SHORT[activeIdx]} ${y} · ${deltaTxt}`;
+    } else {
+      readoutVal.textContent = money(monthly[activeIdx]);
+      readoutSub.textContent = `${MONTH_SHORT[activeIdx]} ${y} · ${fmtShort(cumulative[activeIdx])} YTD`;
+    }
+
+    // SVG geometry (viewBox 360 x 142)
+    const W = 360, H = 142;
+    const padL = 8, padR = 40, padT = 14, padB = 14;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    const drawnVals = series.slice(0, endIdx + 1);
+    const targetRef = isCum ? (state.monthlyInvestTarget * (endIdx + 1)) : state.monthlyInvestTarget;
+    const rawMax = Math.max(...drawnVals, 1);
+    const maxVal = (targetRef > 0 && targetRef <= rawMax * 1.45) ? Math.max(rawMax, targetRef) : rawMax;
+
+    const xFor = i => padL + (i / 11) * plotW;
+    const yFor = v => baseY - (Math.max(0, v) / maxVal) * plotH;
+
+    const pts = [];
+    for (let i = 0; i <= endIdx; i++) {
+      pts.push({ x: xFor(i), y: yFor(series[i]), idx: i, val: series[i] });
+    }
+
+    const lineD = smoothMonotonePath(pts);
+    const areaD = pts.length > 1
+      ? `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`
+      : '';
+
+    const midVal = Math.round(maxVal / 2);
+    let targetHTML = '';
+    if (targetRef > 0 && targetRef <= maxVal) {
+      if (isCum) {
+        const ty0 = yFor(state.monthlyInvestTarget);
+        const tyEnd = yFor(state.monthlyInvestTarget * (endIdx + 1));
+        targetHTML = `<line class="invest-target-line" x1="${xFor(0).toFixed(1)}" y1="${ty0.toFixed(1)}" x2="${xFor(endIdx).toFixed(1)}" y2="${tyEnd.toFixed(1)}" />`;
+      } else {
+        const ty = yFor(state.monthlyInvestTarget);
+        targetHTML = `<line class="invest-target-line" x1="${padL}" y1="${ty.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${ty.toFixed(1)}" />`;
+      }
+    }
+
+    const dotsHTML = pts.map(p => {
+      const isAct = p.idx === activeIdx;
+      const showDot = isAct || monthly[p.idx] > 0 || p.idx === endIdx;
+      const r = isAct ? 4.4 : 2.8;
+      return `
+        ${showDot ? `<circle class="invest-dot${isAct ? ' active' : ''}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" />` : ''}
+        <rect class="invest-hit" data-inv-month="${p.idx}" x="${(p.x - plotW / 22).toFixed(1)}" y="${padT - 6}" width="${(plotW / 11).toFixed(1)}" height="${plotH + 14}"><title>${MONTH_SHORT[p.idx]} ${y}: ${money(p.val)}</title></rect>
+      `;
+    }).join('');
+
+    const gradId = `invAreaGrad-${y}`;
+    svgWrap.innerHTML = `
+      <svg class="invest-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Smoothed ${isCum ? 'cumulative' : 'monthly'} investment chart for ${y}">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--invest)" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="var(--invest)" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <line class="invest-grid-line" x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" />
+        <line class="invest-grid-line" x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" />
+        <line class="invest-grid-line" x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" />
+        <text class="invest-grid-lbl sensitive" x="${W - padR + 5}" y="${padT + 3}">${fmtShort(maxVal)}</text>
+        <text class="invest-grid-lbl sensitive" x="${W - padR + 5}" y="${(padT + plotH / 2 + 3).toFixed(1)}">${fmtShort(midVal)}</text>
+        <text class="invest-grid-lbl" x="${W - padR + 5}" y="${baseY + 3}">0</text>
+        ${targetHTML}
+        ${areaD ? `<path d="${areaD}" fill="url(#${gradId})" />` : ''}
+        <path class="invest-line-path" d="${lineD}" />
+        ${dotsHTML}
+      </svg>
+    `;
+
+    // Wire SVG month hit zones
+    $$('[data-inv-month]', svgWrap).forEach(el => {
+      el.addEventListener('click', () => {
+        yearInvestSelectedMonth = Number(el.dataset.invMonth);
+        renderYearInvestChart(y, investRows);
+      });
+    });
+
+    // Month letter buttons aligned with the 12 columns (slightly right-padded to match plot area)
+    axisEl.style.paddingRight = `${Math.round((padR / W) * 100)}%`;
+    axisEl.innerHTML = MONTH_LETTER.map((ltr, i) => {
+      const disabled = i > endIdx;
+      const isAct = i === activeIdx;
+      return `<button type="button" class="invest-month-btn${isAct ? ' active' : ''}" data-inv-axis="${i}" ${disabled ? 'disabled style="opacity:.35;cursor:default"' : ''}>${ltr}</button>`;
+    }).join('');
+    $$('[data-inv-axis]', axisEl).forEach(btn => {
+      btn.addEventListener('click', () => {
+        yearInvestSelectedMonth = Number(btn.dataset.invAxis);
+        renderYearInvestChart(y, investRows);
+      });
+    });
   }
 
   function openRecapModal() {
@@ -2068,6 +2278,10 @@
     yearFilter = e.target.value;
     renderYearView();
   });
+  $$('[data-inv-chart]').forEach(btn => btn.addEventListener('click', () => {
+    yearInvestMode = btn.dataset.invChart === 'monthly' ? 'monthly' : 'cumulative';
+    renderYearView();
+  }));
 
   // Google Drive Sync Actions
   if (window.PesaDrive) {
